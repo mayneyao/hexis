@@ -1,69 +1,144 @@
 ---
-import { messages, type Locale } from '../data/i18n';
-import { installCommand, windowsInstallCommand } from '../data/project';
-interface Props { locale: Locale; }
+import { messages, type Locale } from "../data/i18n";
+import { installCommand, windowsInstallCommand } from "../data/project";
+interface Props {
+  locale: Locale;
+}
 const { locale } = Astro.props;
 const t = messages[locale];
 const platforms = [
-  { id: 'unix', label: 'macOS / Linux', command: installCommand },
-  { id: 'windows', label: 'Windows', command: windowsInstallCommand },
+  { id: "unix", label: "macOS / Linux", command: installCommand },
+  { id: "windows", label: "Windows", command: windowsInstallCommand },
 ];
 ---
+
 <div class="installer" id="install" data-installer>
   <div class="platform-tabs" role="tablist" aria-label={t.install.platforms}>
-    {platforms.map((platform, index) => <button type="button" role="tab" id={`install-tab-${platform.id}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`install-panel-${platform.id}`} tabindex={index === 0 ? 0 : -1} data-install-platform={platform.id}>{platform.label}</button>)}
+    {platforms.map((platform, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`install-tab-${platform.id}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        aria-controls={`install-panel-${platform.id}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-install-platform={platform.id}
+      >
+        {platform.label}
+      </button>
+    ))}
   </div>
-  {platforms.map((platform, index) => <div role="tabpanel" id={`install-panel-${platform.id}`} aria-labelledby={`install-tab-${platform.id}`} data-install-panel={platform.id} hidden={index !== 0}>
-    <div class="install-command">
-      <pre tabindex="0" aria-label={t.install.commandLabel(platform.label)}><code>{platform.command}</code></pre>
-      <button type="button" class="copy-button" data-copy={platform.command} aria-label={t.install.copyLabel(platform.label)}>{t.copy.button}</button>
+  {platforms.map((platform, index) => (
+    <div
+      role="tabpanel"
+      id={`install-panel-${platform.id}`}
+      aria-labelledby={`install-tab-${platform.id}`}
+      data-install-panel={platform.id}
+      hidden={index !== 0}
+    >
+      <div class="install-command">
+        <pre
+          tabindex="0"
+          aria-label={t.install.commandLabel(platform.label)}
+        ><code>{platform.command}</code></pre>
+        <button
+          type="button"
+          class="copy-button"
+          data-copy={platform.command}
+          aria-label={t.install.copyLabel(platform.label)}
+        >
+          {t.copy.button}
+        </button>
+      </div>
     </div>
-  </div>)}
+  ))}
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-installer]').forEach((element) => {
-    const tabs = [...element.querySelectorAll<HTMLButtonElement>('[data-install-platform]')];
-    const panels = [...element.querySelectorAll<HTMLElement>('[data-install-panel]')];
+  document.querySelectorAll<HTMLElement>("[data-installer]").forEach((element) => {
+    const tabs = [...element.querySelectorAll<HTMLButtonElement>("[data-install-platform]")];
+    const panels = [...element.querySelectorAll<HTMLElement>("[data-install-panel]")];
     const activate = (platform: string, remember = false) => {
       if (!tabs.some((tab) => tab.dataset.installPlatform === platform)) return;
       tabs.forEach((tab) => {
         const selected = tab.dataset.installPlatform === platform;
-        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
-      panels.forEach((panel) => { panel.hidden = panel.dataset.installPanel !== platform; });
-      if (remember) { try { sessionStorage.setItem('xmeta:install-platform', platform); } catch { /* Optional preference. */ } }
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.installPanel !== platform;
+      });
+      if (remember) {
+        try {
+          sessionStorage.setItem("xmeta:install-platform", platform);
+        } catch {
+          /* Optional preference. */
+        }
+      }
     };
     const userAgent = navigator.userAgent;
-    let initial = /Windows/i.test(userAgent) ? 'windows' : 'unix';
+    let initial = /Windows/i.test(userAgent) ? "windows" : "unix";
     try {
-      const saved = sessionStorage.getItem('xmeta:install-platform');
-      if (saved === 'windows') initial = 'windows';
-      else if (saved === 'unix' || saved === 'macos' || saved === 'linux') initial = 'unix';
-    } catch { /* Tabs work without storage. */ }
+      const saved = sessionStorage.getItem("xmeta:install-platform");
+      if (saved === "windows") initial = "windows";
+      else if (saved === "unix" || saved === "macos" || saved === "linux") initial = "unix";
+    } catch {
+      /* Tabs work without storage. */
+    }
     activate(initial);
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab.dataset.installPlatform ?? '', true));
-      tab.addEventListener('keydown', (event) => {
+      tab.addEventListener("click", () => activate(tab.dataset.installPlatform ?? "", true));
+      tab.addEventListener("keydown", (event) => {
         let next: HTMLButtonElement | undefined;
-        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
-        if (event.key === 'ArrowLeft') next = tabs[(index + tabs.length - 1) % tabs.length];
-        if (event.key === 'Home') next = tabs[0];
-        if (event.key === 'End') next = tabs.at(-1);
+        if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        if (event.key === "ArrowLeft") next = tabs[(index + tabs.length - 1) % tabs.length];
+        if (event.key === "Home") next = tabs[0];
+        if (event.key === "End") next = tabs.at(-1);
         if (!next) return;
         event.preventDefault();
-        activate(next.dataset.installPlatform ?? '', true);
+        activate(next.dataset.installPlatform ?? "", true);
         next.focus();
       });
     });
   });
 </script>
 <style>
-  .installer { max-width: 720px; margin: 2rem auto 0; }
-  .platform-tabs { display: flex; gap: 1.25rem; }
-  .platform-tabs button { min-height: 44px; padding: 0.5rem 0; border: 0; background: transparent; color: var(--muted); font-size: 0.75rem; }
-  .platform-tabs button[aria-selected='true'] { color: var(--accent); font-weight: 500; }
-  .install-command { display: flex; align-items: start; gap: 0.5rem; }
-  pre { flex: 1; min-width: 0; margin: 0; padding-block: 0.65rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1.9; }
-  code { font-size: inherit; }
+  .installer {
+    max-width: 720px;
+    margin: 2rem auto 0;
+  }
+  .platform-tabs {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .platform-tabs button {
+    min-height: 44px;
+    padding: 0.5rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .platform-tabs button[aria-selected="true"] {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .install-command {
+    display: flex;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: 0.65rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+    line-height: 1.9;
+  }
+  code {
+    font-size: inherit;
+  }
 </style>

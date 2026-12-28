@@ -5,7 +5,8 @@ export const demoScenes = [
   },
   {
     command: 'xmeta schema set . "genre TEXT, status TEXT, rating REAL" --json',
-    output: '{"fields":[{"name":"genre","type":"TEXT"},{"name":"status","type":"TEXT"},{"name":"rating","type":"REAL"}],"version":1}',
+    output:
+      '{"fields":[{"name":"genre","type":"TEXT"},{"name":"status","type":"TEXT"},{"name":"rating","type":"REAL"}],"version":1}',
   },
   {
     command: "xmeta set Her.mkv genre=Sci-Fi status=Watched rating:=8.5 --print",

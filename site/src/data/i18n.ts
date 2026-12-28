@@ -60,7 +60,8 @@ const en = {
     label: "GUI / Eidos Lite",
     title: "A graphical interface, too.",
     description: "Eidos Lite and xmeta share the default namespace",
-    detail: ". Manage the same file properties in the terminal and the GUI. File metadata management in Eidos Lite requires a Spark license.",
+    detail:
+      ". Manage the same file properties in the terminal and the GUI. File metadata management in Eidos Lite requires a Spark license.",
     action: "File metadata in Eidos Lite",
     href: "https://eidos.space/spark#file-metadata",
   },
@@ -110,7 +111,8 @@ const zh: typeof en = {
   model: {
     label: "存储方式",
     title: ["元数据，", "与文件放在一起。"],
-    description: "自定义属性保存在对应文件或文件夹的扩展属性或 NTFS 备用数据流中，无需另建数据库保存。",
+    description:
+      "自定义属性保存在对应文件或文件夹的扩展属性或 NTFS 备用数据流中，无需另建数据库保存。",
     details: [
       {
         title: "文件夹，记住自己的字段。",
@@ -130,7 +132,8 @@ const zh: typeof en = {
     label: "GUI / Eidos Lite",
     title: "用图形界面管理文件属性。",
     description: "Eidos Lite 与 xmeta 默认共用 namespace",
-    detail: "，在终端和图形界面管理同一份文件属性。Eidos Lite 的文件属性管理功能需 Spark 许可证解锁。",
+    detail:
+      "，在终端和图形界面管理同一份文件属性。Eidos Lite 的文件属性管理功能需 Spark 许可证解锁。",
     action: "了解 Eidos Lite 文件属性管理",
     href: "https://eidos.space/zh/spark#file-metadata",
   },

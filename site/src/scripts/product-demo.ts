@@ -32,7 +32,6 @@ document.querySelectorAll<HTMLElement>("[data-product-demo]").forEach((root) => 
     toggle.title = toggle.getAttribute("aria-label") ?? "";
     root.querySelector<SVGElement>("[data-play-icon]")!.style.display = playing ? "none" : "";
     root.querySelector<SVGElement>("[data-pause-icon]")!.style.display = playing ? "" : "none";
-    root.querySelector("[data-pause-icon]")!.removeAttribute("hidden");
     if (!active) return;
     timer = window.setTimeout(() => {
       if (scene < panels.length - 1) show(scene + 1);
