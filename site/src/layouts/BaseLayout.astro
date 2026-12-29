@@ -2,8 +2,7 @@
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
-import { messages, localePath, isLandingBase, type Locale } from '../data/i18n';
-import { siteOrigin } from '../data/project';
+import { messages, localePath, type Locale } from '../data/i18n';
 
 interface Props { locale: Locale; title?: string; description?: string; }
 const { locale } = Astro.props;
@@ -13,11 +12,8 @@ const {
   description = t.description,
 } = Astro.props;
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-const landing = isLandingBase(base);
 const site = Astro.site ?? new URL('https://xmeta.eidos.space');
-const localeRoots = new Set(['/', '/zh', '/zh/', '/hexis', '/hexis/', '/hexis/zh', '/hexis/zh/']);
-const canonicalPath = localeRoots.has(Astro.url.pathname) ? localePath(locale, base) : Astro.url.pathname;
-const canonical = new URL(canonicalPath, site);
+const canonical = new URL(Astro.url.pathname, site);
 const socialImage = new URL(`${base}og.png?v=hexis`, site);
 const english = new URL(localePath('en', base), site);
 const chinese = new URL(localePath('zh', base), site);
@@ -32,7 +28,7 @@ const chinese = new URL(localePath('zh', base), site);
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg?v=folder-table`} />
     <link rel="canonical" href={canonical} />
-    <link rel="describedby" type="text/plain" href={landing ? `${siteOrigin}/llms.txt` : `${base}llms.txt`} />
+    <link rel="describedby" type="text/plain" href={`${base}llms.txt`} />
     <link rel="alternate" hreflang="en" href={english} />
     <link rel="alternate" hreflang="zh-CN" href={chinese} />
     <link rel="alternate" hreflang="x-default" href={english} />

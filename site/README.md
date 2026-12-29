@@ -1,71 +1,17 @@
-# Landing site
+# Hexis distribution endpoints
 
-Bilingual Astro site for **Hexis by Eidos** (formerly `xmeta`) at
-[`eidos.space/hexis`](https://eidos.space/hexis).
-The [old domain](cutover-redirects.md) redirects visitors and continues to serve
-installers, the CLI version channel, and agent documentation directly.
+The [Eidos site](https://github.com/mayneyao/eidos.space) owns the
+[English](https://eidos.space/hexis) and [Chinese](https://eidos.space/zh/hexis)
+product pages, shared navigation, interactive demo and installation UI.
+This directory builds the `xmeta.eidos.space` Worker. It serves installers,
+the CLI version channel and agent documentation. The [redirect rules](cutover-redirects.md)
+send visitors to the main site.
 
-The pixel coastline introduces the Reef sample project. The landing page uses
-a Rockwell-style display stack, IBM Plex Mono for commands, and a sea-green,
-sky-blue and warm yellow palette. Sans and Serif Latin fonts are vendored from the official site's Fontsource
-5.2.6 assets, with their original licenses in `src/assets/fonts/`.
+## Build and deploy
 
-The folder-table mark lives in `public/logo.svg` and is shared by both language
-headers. The favicon and social image use the same paths. The SVG favicon
-adjusts its foreground for light and dark browser chrome.
-The repository README references the same `public/logo.svg` asset.
-
-## Languages
-
-English lives at `/hexis` and Simplified Chinese at `/zh/hexis` (locally `/`
-and `/zh/`). Both are rendered as static
-HTML using the same landing page and the typed copy in `src/data/i18n.ts`.
-The language link works without JavaScript; with JavaScript it also preserves
-the current section anchor. Each page includes its own language, canonical URL,
-localized search/social metadata, and alternate-language links.
-
-Translate UI labels and feedback alongside page copy. Keep command syntax,
-sample property values, download URLs, and the root-level installer endpoints
-the same in both languages.
-
-## Development
-
-```bash
-pnpm install
-pnpm dev
-```
-
-## Build
-
-```bash
-pnpm build
-pnpm preview
-pnpm test
-```
-
-## Deploy to Cloudflare
-
-```bash
-pnpm dlx wrangler@4.70.0 login
-pnpm run deploy:landing
-curl -fsSI https://eidos.space/hexis
-curl -fsSI https://eidos.space/zh/hexis
-pnpm run deploy
-```
-
-`deploy:landing` builds `dist-landing/` and publishes the two pages and their
-assets through `hexis-landing`. Check both pages before running `pnpm run deploy`,
-which publishes `dist/` and the redirects to the `xmeta` Worker at
-`xmeta.eidos.space`. The main Eidos site deploys independently.
-
-Build and verify before deploying. Publish the matching CLI release assets
-before changing the public installer channel so installation never points to
-an unavailable version. CI builds the site and tests the installers; production
-deployment uses the authorized local Wrangler session.
-
-`SITE_URL` defaults to `https://xmeta.eidos.space` and `SITE_BASE` to `/`.
-Installer scripts and the version channel require cache revalidation;
-fingerprinted Astro assets use immutable browser caching.
+Run `pnpm install`, `pnpm test` and `pnpm build` in this directory.
+Check both main site pages before publishing the redirects with
+`pnpm run deploy`. Keep the version channel aligned with available release assets.
 
 ## Agent documentation
 
@@ -74,35 +20,6 @@ agent guide plus the complete CLI and extension references. The Markdown
 endpoints under `/docs/` are statically generated at build time; the two
 references import the repository's `docs/cli.md` and `docs/extension.md` as raw
 text, so documentation fixes have one source of truth.
-
-The footer links to `llms.txt` and the CLI and SQLite extension references.
-Starter prompts live in the agent documentation. HTML declares
-`rel="describedby"` for discovery;
-Markdown responses do the same via an HTTP Link header. These are readable
-without JavaScript or an application server. Rebuild after editing either
-source reference.
-
-## Product demonstration
-
-The Reef demo shows three sample files with project and status properties.
-Switching from All files to Needs review updates the rows, count, SQL and
-copyable query command. The example is static and does not access local files.
-The unfiltered table and setup instructions remain readable without JavaScript.
-The following section contrasts Markdown frontmatter with native properties.
-
-The installer has two options: macOS / Linux and Windows. It shows only the
-platform choices, command, and copy button. It detects the browser platform
-initially and remembers an explicit selection for the session, including when
-changing the page language.
-
-The Eidos Lite section presents the app as a general-purpose GUI, with a link to
-the file metadata section of the Spark licensing page in English and Chinese.
-File metadata management in Eidos Lite requires a Spark license. Eidos Lite and
-Hexis share the default `space.eidos.meta` namespace for file properties. This
-does not imply automatic synchronization of their schema or view configuration.
-
-The landing page has two external links: GitHub in the header and the Eidos Lite
-feature details above. Documentation links stay on this site.
 
 ## CLI installers
 
