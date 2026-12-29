@@ -8,7 +8,7 @@ import { repository, docs, version } from '../../../data/project';
 import type { Locale } from '../../../data/i18n';
 
 export function getStaticPaths() {
-  if (process.env.XMETA_CONCEPTS !== '1') return [];
+  if (process.env.HEXIS_CONCEPTS !== '1') return [];
   return ['a','b','c'].flatMap(design => ['en','zh'].map(language => ({params:{design,language}})));
 }
 const { design, language } = Astro.params;
@@ -22,7 +22,7 @@ const Variant = design === 'a' ? FieldGuide : design === 'b' ? Desktop : Console
   <header class="wrap">
     <a href="#top" class="brand"><svg width="33" height="33" viewBox="0 0 64 64" aria-hidden="true">
       <path d="M6 12h20l8 8h24v34H6V12Zm8 16v6h8v-6h-8Zm16 0v6h20v-6H30ZM14 40v6h8v-6h-8Zm16 0v6h20v-6H30Z" fill="currentColor" fill-rule="evenodd"/>
-      <path d="M6 12h20l8 8H6v-8Z" fill="var(--accent)"/></svg>xmeta</a>
+      <path d="M6 12h20l8 8H6v-8Z" fill="var(--accent)"/></svg>Hexis</a>
     <nav aria-label={zh?'方案切换':'Compare designs'}>
       {['a','b','c'].map(id=><a aria-current={id===design?'page':undefined} href={page(id)}>{id.toUpperCase()}</a>)}
     </nav>
@@ -33,12 +33,12 @@ const Variant = design === 'a' ? FieldGuide : design === 'b' ? Desktop : Console
   <main id="main">
     <Variant locale={locale}/>
     <section class="setup wrap">
-      <div><h2>{zh?'安装 xmeta':'Install xmeta'}</h2>
+      <div><h2>{zh?'安装 Hexis':'Install Hexis'}</h2>
       <p>{zh?'内置 SQLite，可直接在终端查询文件。':'SQLite is built in. Query your files right from the terminal.'}</p></div>
       <InstallCommand locale={locale}/>
     </section>
   </main>
-  <footer class="wrap"><span>xmeta / v{version}</span><a href={docs+'/cli.md'}>{zh?'命令行文档':'CLI docs'}</a><a href={repository}>GitHub ↗</a><a href="#top">{zh?'回到顶部':'Top'} ↑</a></footer>
+  <footer class="wrap"><span>Hexis / v{version}</span><a href={docs+'/cli.md'}>{zh?'命令行文档':'CLI docs'}</a><a href={repository}>GitHub ↗</a><a href="#top">{zh?'回到顶部':'Top'} ↑</a></footer>
 </div>
 </BaseLayout>
 <style>

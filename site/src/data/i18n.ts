@@ -9,7 +9,7 @@ const en = {
   ogLocale: "en_US",
   title: "Hexis by Eidos — Custom properties for every file.",
   description:
-    "Read, write, and query file metadata with Hexis. Folder schemas, built-in SQLite, and native xattr / ADS storage for macOS, Linux, and Windows.",
+    "Read, write, and query file metadata with Hexis. Folder schemas, built-in SQLite, and native xattr / EA storage for macOS, Linux, and Windows.",
   skip: "Skip to content",
   nav: {
     home: "Hexis home",
@@ -59,7 +59,7 @@ const en = {
     label: "Under the surface",
     title: "Metadata lives with your files.",
     details: [
-      { title: "Native storage", text: "Hexis uses extended attributes on macOS and Linux, and NTFS alternate data streams on Windows. File contents stay intact." },
+      { title: "Native storage", text: "Hexis uses extended attributes on macOS and Linux, and NTFS extended attributes on Windows. File contents stay intact." },
       { title: "Built-in SQLite", text: "Define fields on a folder. Filter, sort, and group its files without importing them into a database. You can also embed the fs_meta SQLite extension in your app." },
       { title: "Moving files?", text: "Some tools discard native properties when copying, syncing, or archiving. Check that your tools and destination preserve them." },
     ],
@@ -151,7 +151,7 @@ const zh: typeof en = {
     label: "深入水下",
     title: "元数据就存在文件上。",
     details: [
-      { title: "原生存储", text: "在 macOS 和 Linux 上，Hexis 使用扩展属性。在 Windows 上，它使用 NTFS 备用数据流。文件内容保持原样。" },
+      { title: "原生存储", text: "在 macOS 和 Linux 上，Hexis 使用扩展属性。在 Windows 上，它使用 NTFS 扩展属性。文件内容保持原样。" },
       { title: "内置 SQLite", text: "给文件夹定义字段，就能对文件进行筛选、排序和分组，无需先导入数据库。也可以在应用中嵌入 fs_meta SQLite 扩展。" },
       { title: "准备移动文件？", text: "部分工具在复制、同步或压缩时会丢弃原生属性。请先确认所用工具和目标文件系统能保留这些属性。" },
     ],

@@ -17,34 +17,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-15-intel
             target: aarch64-apple-darwin
             binary_name: libfs_meta.dylib
-            cli_name: xmeta
+            cli_name: hexis
             raw_output: libfs_meta-aarch64-apple-darwin.dylib
             archive_ext: tar.gz
-          - os: macos-15
+          - os: macos-15-intel
             target: x86_64-apple-darwin
             binary_name: libfs_meta.dylib
-            cli_name: xmeta
+            cli_name: hexis
             raw_output: libfs_meta-x86_64-apple-darwin.dylib
             archive_ext: tar.gz
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             binary_name: libfs_meta.so
-            cli_name: xmeta
+            cli_name: hexis
             raw_output: libfs_meta-x86_64-unknown-linux-gnu.so
             archive_ext: tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             binary_name: fs_meta.dll
-            cli_name: xmeta.exe
+            cli_name: hexis.exe
             raw_output: fs_meta-x86_64-pc-windows-msvc.dll
             archive_ext: zip
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             binary_name: libfs_meta.so
-            cli_name: xmeta
+            cli_name: hexis
             raw_output: libfs_meta-aarch64-unknown-linux-gnu.so
             archive_ext: tar.gz
 
@@ -113,26 +113,12 @@ jobs:
 
           # Package the native CLI separately so extension downloads stay unchanged.
           cli_src="target/${{ matrix.target }}/release/${{ matrix.cli_name }}"
-          hexis_name="${{ matrix.cli_name }}"
-          hexis_name="${hexis_name/xmeta/hexis}"
-          hexis_src="target/${{ matrix.target }}/release/${hexis_name}"
-          if [[ "${{ matrix.cli_name }}" == *.exe ]]; then
-            cp "$hexis_src" "dist/hexis-${{ matrix.target }}.exe"
-            cp "$cli_src" "dist/xmeta-${{ matrix.target }}.exe"
-          else
-            cp "$hexis_src" "dist/hexis-${{ matrix.target }}"
-            cp "$cli_src" "dist/xmeta-${{ matrix.target }}"
-          fi
-
-          # hexis archive: current contents (hexis + xmeta compat binary).
-          # Legacy xmeta archive: pre-rebrand name and contents (xmeta only),
-          # so old download URLs and single-binary expectations keep working.
+          suffix=""
+          if [[ "$cli_src" == *.exe ]]; then suffix=".exe"; fi
+          cp "$cli_src" "dist/hexis-${{ matrix.target }}${suffix}"
           mkdir -p staging-cli
-          mkdir -p staging-cli-legacy
-          cp "$hexis_src" "$cli_src" staging-cli/
-          cp "$cli_src" staging-cli-legacy/
+          cp "$cli_src" staging-cli/
           create_archive staging-cli "hexis-${tag}-${{ matrix.target }}"
-          create_archive staging-cli-legacy "xmeta-${tag}-${{ matrix.target }}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

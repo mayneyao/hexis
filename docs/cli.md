@@ -3,14 +3,9 @@
 `hexis` is a standalone binary for reading, writing,
 and querying file metadata. It bundles SQLite and the `fs_meta` extension, so
 folder queries require no external SQLite installation or `.load` step. Native
-extended attributes (xattr) / NTFS alternate data streams (ADS) remain the
+extended attributes (xattr) / NTFS extended attributes remain the
 source of truth, with an optional rebuildable local attribute index for faster
 repeated queries.
-
-For backward compatibility, an `xmeta` alias/wrapper is also provided. When
-invoked as `xmeta` without `--json`, it prints a short deprecation notice to
-stderr while keeping stdout, exit codes, and `--json` output identical to
-`hexis`.
 
 Eidos Lite provides a general-purpose GUI. File metadata management in Eidos Lite
 requires a [Spark license](https://eidos.space/spark#file-metadata); it shares
@@ -32,14 +27,12 @@ powershell -nop -c "irm https://eidos.space/hexis/install.ps1 | iex"
 ```
 
 The installers download the native binary, verify its checksum and version,
-install `hexis` to `~/.local/bin`, and create an `xmeta` compatibility
-symlink/shim. Re-run to update. On Unix, add that directory to your shell's
+install `hexis` to `~/.local/bin`. Re-run to update. On Unix, add that directory to your shell's
 `PATH` if it is not already included; the Windows installer adds it to the user
 and current-session `PATH`.
 
 Installer environment variables: `HEXIS_VERSION`, `HEXIS_INSTALL_DIR`,
-`HEXIS_LATEST_URL`, `HEXIS_DOWNLOAD_BASE`, and `HEXIS_NO_MODIFY_PATH` (Windows),
-with `XMETA_*` fallbacks.
+`HEXIS_LATEST_URL`, `HEXIS_DOWNLOAD_BASE`, and `HEXIS_NO_MODIFY_PATH` (Windows).
 
 Manual downloads and `SHA256SUMS` are available on
 [GitHub Releases](https://github.com/mayneyao/hexis/releases/latest).
@@ -47,8 +40,8 @@ To build from source:
 
 ```bash
 cargo build --release
-# macOS/Linux: target/release/hexis (and target/release/xmeta)
-# Windows:     target/release/hexis.exe (and target/release/xmeta.exe)
+# macOS/Linux: target/release/hexis
+# Windows:     target/release/hexis.exe
 
 # Or install it:
 cargo install --path . --locked
@@ -79,7 +72,7 @@ hexis schema clear ./notes
 The folder must already exist. The schema lives in a separate native attribute
 named `<metadata-namespace>.schema` (`space.eidos.meta.schema` by default), not
 in the folder's ordinary property object or a sidecar. Linux prefixes native
-attributes with `user.`; Windows uses an NTFS alternate data stream. Namespace
+attributes with `user.`; Windows uses NTFS extended attributes. Namespace
 resolution uses the same target-based rules as other `hexis` commands.
 
 The versioned JSON format is:
@@ -124,8 +117,7 @@ necessary. Subsequent cached scans can show files or properties that have change
 externally until the next sync. Exact path lookups read the filesystem directly.
 
 Use `--index none` to scan without a disk cache. General scans exclude hidden
-entries and configured ignore names. Use `HEXIS_INDEX_DIR` (fallback
-`XMETA_INDEX_DIR`) to select a cache directory outside the tree, and
+entries and configured ignore names. Use `HEXIS_INDEX_DIR` to select a cache directory outside the tree, and
 `hexis index status PATH` to find the index file. The default cache directory
 is `~/Library/Caches/hexis` (macOS), `$XDG_CACHE_HOME/hexis` or
 `~/.cache/hexis` (Linux/Unix), or `%LOCALAPPDATA%\hexis\cache` (Windows).
@@ -232,18 +224,18 @@ Resolution order:
 1. `--namespace`
 2. `HEXIS_NAMESPACE` (fallback: `FS_META_NAMESPACE`)
 3. `--config <FILE>`
-4. the nearest `.hexis.json` (fallback: `.xmeta.json`) from the target path (or
+4. the nearest `.hexis.json` from the target path (or
    the current directory for `hexis config`)
 5. the user config: `$XDG_CONFIG_HOME/hexis/config.json` (default
    `~/.config/hexis/config.json`) on macOS/Linux, or
-   `%APPDATA%\hexis\config.json` on Windows (fallback: `xmeta/config.json`)
+   `%APPDATA%\hexis\config.json` on Windows
 6. `space.eidos.meta`
 
 ```bash
 # User-wide default.
 hexis config set space.eidos.notes
 
-# Project default: creates or updates the nearest .hexis.json (or existing .xmeta.json).
+# Project default: creates or updates the nearest .hexis.json.
 hexis config set --project space.eidos.notes
 
 hexis config                 # effective namespace, source, and config paths
@@ -268,12 +260,7 @@ automatic discovery and is useful for scripts. Project config is discovered from
 the target path, so absolute paths work from any working directory; only use
 project configs from directories you trust.
 
-User config follows the same compatibility rule as project config: if an
-existing `hexis/config.json` is present it wins; otherwise an existing legacy
-`xmeta/config.json` is the active file, and `hexis config path`, `config set`,
-`config unset`, and the reported `user_config` all agree on it. Fresh installs
-with neither file default to `hexis/config.json`. An explicit `--config` path
-still overrides automatic discovery.
+Run `hexis config path` to locate the active user configuration.
 
 ## Options
 
@@ -318,3 +305,49 @@ Run `hexis <command> --help` for command-specific help.
 - JSON envelopes are bounded to 1 MiB.
 - Corrupt envelopes are not overwritten by normal patches; use `--replace` or
   `clear` explicitly.
+
+## Migrate legacy Windows ADS metadata
+
+On Windows, `hexis` reads and writes native NTFS extended attributes (EA) by
+default instead of alternate data streams (ADS), preserving file `LastWriteTime`.
+Older versions stored namespaces in ADS named `:<namespace>`. Migrate an existing
+folder or file with:
+
+```powershell
+hexis migrate C:\path\to\folder --dry-run
+hexis migrate C:\path\to\folder
+hexis --json migrate C:\path\to\folder
+```
+
+- The target namespace uses the normal resolution rules (`-n/--namespace`,
+  `FS_META_NAMESPACE`, `--config`, project/user config, or
+  `space.eidos.meta`). For directories, both the namespace envelope and the
+  folder schema attribute `<namespace>.schema` are migrated.
+- Directories are migrated recursively by default. Symbolic links and Windows
+  reparse points (including junctions) are never followed, and a link or reparse
+  point passed as the root path is rejected (exit `4`). Other non-file entries
+  are skipped.
+- Migration never overwrites an existing destination EA. Legacy ADS data is
+  removed only after the migrated EA bytes are verified; the operation is
+  idempotent and preserves `LastWriteTime`. Items with neither legacy ADS nor
+  pending migration work are counted as `skipped`.
+- `--dry-run` reports what would migrate without writing EA or deleting ADS.
+  Candidate paths and attributes are listed in `candidates` (JSON) or as
+  `would migrate: <path> [<namespace>]` lines (text output).
+- The report includes `scanned`, `migrated`, `skipped`, `error_count`, and an
+  `errors` list (`path`, `namespace`, `message`). Normal output exits `0`; if any
+  item fails, the full report is still printed and the command exits `1` (a
+  summary error is also written to stderr). Metadata inspection errors are also
+  reported in `errors` rather than skipped. Per-item errors never stop the rest
+  of the walk, so re-running `hexis migrate` resumes remaining work safely.
+- Outside Windows, `hexis migrate` exits `5` (`unsupported`), even for
+  `--dry-run` and nonexistent paths.
+
+Until legacy ADS is migrated, normal `hexis` reads can still see legacy ADS data,
+but ordinary metadata writes for a namespace refuse to write whenever legacy ADS
+for that namespace still exists, so ADS data is not silently shadowed or lost.
+Run `hexis migrate <PATH>` first.
+
+Windows stores all EA names, headers, and values for one file or directory
+in a shared budget of approximately 64 KiB. A preview checks the individual
+value size but cannot guarantee that the volume has space or grants write

@@ -7,7 +7,7 @@ Global flags may appear before or after the subcommand:
 | Flag | Description |
 | :--- | :--- |
 | `-n, --namespace <NAMESPACE>` | Override resolved namespace for this invocation. |
-| `--config <FILE>` | Use an explicit JSON config file and disable automatic `.hexis.json` (`.xmeta.json`) / user config discovery. |
+| `--config <FILE>` | Use an explicit JSON config file and disable automatic `.hexis.json` / user config discovery. |
 | `--json` | Emit compact single-line JSON on stdout and JSON-formatted runtime errors on stderr. |
 | `-h, --help` | Print command help (`hexis help` is disabled; always use `--help` or `hexis <cmd> --help`). |
 | `-V, --version` | Print `hexis <version>`. |
@@ -50,7 +50,7 @@ Global flags may appear before or after the subcommand:
 - `hexis config set [--project] <NAMESPACE>`: Persist `"namespace"` while preserving other JSON keys in the config file.
 - `hexis config unset [--project]`: Remove `"namespace"` from the config file (deletes the file if no other keys remain).
 - `hexis config path [--project]`: Print target user or `.hexis.json` config path.
-- `--project`: Target the nearest `.hexis.json` (fallback `.xmeta.json`) from CWD (or create `./.hexis.json`). Conflicts with `--config`.
+- `--project`: Target the nearest `.hexis.json` from CWD (or create `./.hexis.json`). Conflicts with `--config`.
 
 ### `schema <get | set | clear> [PATH]`
 `PATH` defaults to `.`. Must point to an existing non-symlink directory.
@@ -115,8 +115,8 @@ Global flags may appear before or after the subcommand:
 | `1` | `io` | Permission denied or filesystem I/O failure. Verify permissions and path accessibility. |
 | `2` | `usage` | Invalid CLI flags or conflicting arguments (e.g., `--raw` + `KEY`, `--text` + `--json`). Fix invocation. |
 | `3` | `not_found` | Target file/dir missing, key absent in `get` / `unset --strict`, `--raw` on absent namespace, or missing `--config` file. |
-| `4` | `invalid` | Invalid namespace/key/JSON, corrupt envelope, symlink/reparse point/hard-linked file (`nlink > 1`), malformed `.hexis.json` / `.xmeta.json`, or rejected/timed-out SQL (`DELETE`/`UPDATE`/`ATTACH`/`PRAGMA`/multi-statement/duplicate column names). For corrupt envelopes, inspect via `get <PATH> --raw` and ask before `clear` or `--replace`. |
-| `5` | `unsupported` | Filesystem lacks writable xattr or NTFS ADS support (e.g., FAT32/exFAT/unsupported mount). Stop and report. |
+| `4` | `invalid` | Invalid namespace/key/JSON, corrupt envelope, symlink/reparse point/hard-linked file (`nlink > 1`), malformed `.hexis.json`, or rejected/timed-out SQL (`DELETE`/`UPDATE`/`ATTACH`/`PRAGMA`/multi-statement/duplicate column names). For corrupt envelopes, inspect via `get <PATH> --raw` and ask before `clear` or `--replace`. |
+| `5` | `unsupported` | Filesystem lacks writable xattr or NTFS EA support (e.g., FAT32/exFAT/unsupported mount). Stop and report. |
 | `6` | `conflict` | Same key given to both `--set` and `--remove` in `patch`. Remove the conflict. |
 
 ## Config precedence & limits
@@ -125,12 +125,16 @@ Resolution order:
 1. `-n, --namespace`
 2. `HEXIS_NAMESPACE` (fallback `FS_META_NAMESPACE`)
 3. `--config <FILE>`
-4. Nearest `.hexis.json` (fallback `.xmeta.json`, `{"namespace":"..."}`) walking ancestors from target path (or CWD for `hexis config`)
-5. User config (`$XDG_CONFIG_HOME/hexis/config.json` / `~/.config/hexis/config.json` on Unix; `%APPDATA%\hexis\config.json` on Windows; falls back to legacy `xmeta/config.json`)
+4. Nearest `.hexis.json` walking ancestors from target path (or CWD for `hexis config`)
+5. User config (`$XDG_CONFIG_HOME/hexis/config.json` / `~/.config/hexis/config.json` on Unix; `%APPDATA%\hexis\config.json` on Windows)
 6. Default `space.eidos.meta`
 
 Limits:
 - **Namespace**: ASCII `[A-Za-z0-9._-]`, 1–255 bytes. For folders with a schema, `<namespace>.schema` must also fit within 255 bytes.
 - **Property key**: Non-empty, max 1024 bytes, no NUL bytes. For `KEY=VALUE` / `KEY:=JSON`, keys containing `=` or ending with `:` must be written via `patch --from`.
 - **JSON envelope**: Max 1 MiB (`1048576` bytes), subject to stricter OS/filesystem xattr limits (e.g., ~4 KiB per attribute or inode block limit on Linux ext4).
-- **Index cache directory**: Override via `HEXIS_INDEX_DIR` (fallback `XMETA_INDEX_DIR`). Default is `~/Library/Caches/hexis` (macOS), `$XDG_CACHE_HOME/hexis` or `~/.cache/hexis` (Linux), `%LOCALAPPDATA%\hexis` (Windows).
+- **Index cache directory**: Override via `HEXIS_INDEX_DIR`. Default is `~/Library/Caches/hexis` (macOS), `$XDG_CACHE_HOME/hexis` or `~/.cache/hexis` (Linux), `%LOCALAPPDATA%\hexis` (Windows).
+
+## Windows metadata migration
+
+Hexis uses NTFS extended attributes (EA). Older alternate data streams (ADS) remain readable. Before editing a legacy namespace, back up the folder with an ADS-aware tool and preview the changes with `hexis migrate PATH --dry-run`. Run `hexis migrate PATH` only after reviewing the plan. Migration verifies the EA bytes before removing each stream. Conflicting copies are preserved. The EA space budget is about 64 KiB per file, shared across attributes.

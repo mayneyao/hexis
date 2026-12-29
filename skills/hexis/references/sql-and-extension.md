@@ -23,7 +23,7 @@
 
 Scan exclusions:
 - The queried root directory itself is **not** a row.
-- Dot-prefixed hidden files/folders (`.git`, `.DS_Store`, `.hexis.json`, `.xmeta.json`, etc.), symlinks/reparse points, and default ignores (`node_modules`, `target`, `.git`, `.graft`) are excluded from general scans.
+- Dot-prefixed hidden files/folders (`.git`, `.DS_Store`, `.hexis.json`, etc.), symlinks/reparse points, and default ignores (`node_modules`, `target`, `.git`, `.graft`) are excluded from general scans.
 
 ## Type mapping & parameter binding
 
