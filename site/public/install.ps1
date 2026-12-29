@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$LatestUrl = if ($env:HEXIS_LATEST_URL) { $env:HEXIS_LATEST_URL } elseif ($env:XMETA_LATEST_URL) { $env:XMETA_LATEST_URL } else { 'https://xmeta.eidos.space/cli/latest.txt' }
+$LatestUrl = if ($env:HEXIS_LATEST_URL) { $env:HEXIS_LATEST_URL } elseif ($env:XMETA_LATEST_URL) { $env:XMETA_LATEST_URL } else { 'https://eidos.space/hexis/cli/latest.txt' }
 $DownloadBase = if ($env:HEXIS_DOWNLOAD_BASE) { $env:HEXIS_DOWNLOAD_BASE } elseif ($env:XMETA_DOWNLOAD_BASE) { $env:XMETA_DOWNLOAD_BASE } else { 'https://github.com/mayneyao/hexis/releases/download' }
 $NoModifyPath = if ($env:HEXIS_NO_MODIFY_PATH) { $env:HEXIS_NO_MODIFY_PATH } else { $env:XMETA_NO_MODIFY_PATH }
 if (-not $InstallDir) { $InstallDir = Join-Path $HOME '.local\bin' }

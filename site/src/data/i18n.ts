@@ -9,7 +9,7 @@ const en = {
   ogLocale: "en_US",
   title: "Hexis by Eidos — Custom properties for every file.",
   description:
-    "Read, write, and query file metadata with Hexis (formerly xmeta). Folder schemas, built-in SQLite, and native xattr / ADS storage for macOS, Linux, and Windows.",
+    "Read, write, and query file metadata with Hexis. Folder schemas, built-in SQLite, and native xattr / ADS storage for macOS, Linux, and Windows.",
   skip: "Skip to content",
   nav: {
     home: "Hexis home",
@@ -101,7 +101,7 @@ const zh: typeof en = {
   ogLocale: "zh_CN",
   title: "Hexis by Eidos — 为每个文件添加自定义属性。",
   description:
-    "用 Hexis（原 xmeta）读写文件属性、配置文件夹 schema、运行 SQL 查询。内置 SQLite，适用于 macOS、Linux 和 Windows。",
+    "用 Hexis读写文件属性、配置文件夹 schema、运行 SQL 查询。内置 SQLite，适用于 macOS、Linux 和 Windows。",
   skip: "跳转到正文",
   nav: {
     home: "Hexis 首页",

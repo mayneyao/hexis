@@ -1,6 +1,6 @@
 # CLI Reference
 
-`hexis` (formerly `xmeta`, by Eidos) is a standalone binary for reading, writing,
+`hexis` is a standalone binary for reading, writing,
 and querying file metadata. It bundles SQLite and the `fs_meta` extension, so
 folder queries require no external SQLite installation or `.load` step. Native
 extended attributes (xattr) / NTFS alternate data streams (ADS) remain the
@@ -22,13 +22,13 @@ property edits and folder queries without an embedded UI or application server.
 macOS (Apple Silicon and Intel) and Linux (ARM64 and x86-64):
 
 ```bash
-curl -fsSL https://xmeta.eidos.space/install.sh | sh
+curl -fsSL https://eidos.space/hexis/install.sh | sh
 ```
 
 Windows (x86-64), in PowerShell:
 
 ```powershell
-irm https://xmeta.eidos.space/install.ps1 | iex
+powershell -nop -c "irm https://eidos.space/hexis/install.ps1 | iex"
 ```
 
 The installers download the native binary, verify its checksum and version,

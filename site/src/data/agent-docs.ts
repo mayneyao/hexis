@@ -5,7 +5,7 @@ import { installCommand, repository, siteOrigin, version, windowsInstallCommand 
 
 export const agentGuide = `# Hexis Agent Guide
 
-> Hexis (hexis ${version}, formerly xmeta, by Eidos) reads, writes, and queries properties on existing local files and directories. Its companion SQLite extension uses the fs_meta module. File properties and folder schemas stay in native xattr (macOS/Linux) or NTFS ADS (Windows) as the source of truth; SQL queries can use a rebuildable local attribute index cache.
+> Hexis (hexis ${version}, by Eidos) reads, writes, and queries properties on existing local files and directories. Its companion SQLite extension uses the fs_meta module. File properties and folder schemas stay in native xattr (macOS/Linux) or NTFS ADS (Windows) as the source of truth; SQL queries can use a rebuildable local attribute index cache.
 
 ## Choose the right interface
 
@@ -106,7 +106,7 @@ export const agentDocuments = {
 
 export type AgentDocument = keyof typeof agentDocuments;
 
-export const llmsIndex = `# Hexis (formerly xmeta)
+export const llmsIndex = `# Hexis
 
 > Native file metadata for agents and people. Hexis reads, writes, and queries properties on existing files; its fs_meta extension exposes a folder as a writable SQLite virtual table. Properties and folder schemas live natively in xattr (macOS/Linux) or NTFS ADS (Windows) as the source of truth, with optional rebuildable local attribute indexes for fast SQL queries.
 
