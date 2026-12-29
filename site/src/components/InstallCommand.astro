@@ -37,7 +37,7 @@ const platforms = [
     const userAgent = navigator.userAgent;
     let initial = /Windows/i.test(userAgent) ? 'windows' : 'unix';
     try {
-      const saved = sessionStorage.getItem('hexis:install-platform') ?? sessionStorage.getItem('xmeta:install-platform');
+      const saved = sessionStorage.getItem('hexis:install-platform');
       if (saved === 'windows') initial = 'windows';
       else if (saved === 'unix' || saved === 'macos' || saved === 'linux') initial = 'unix';
     } catch { /* Tabs work without storage. */ }

@@ -29,7 +29,7 @@ fn folder_schema_and_bundled_query_share_the_extension() {
     assert_eq!(stdout_json(&schema)["version"], 1);
     let stored = fs_meta::properties::read(root, "space.eidos.meta.schema").unwrap();
     assert_eq!(stored["fields"][0]["name"], "rating");
-    let mut isolated = xmeta(root);
+    let mut isolated = hexis(root);
     let output = isolated
         .env("PATH", "")
         .args([
@@ -294,18 +294,82 @@ fn hexis(cwd: &Path) -> Command {
     command
 }
 
-fn xmeta(cwd: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_xmeta"));
-    command
-        .current_dir(cwd)
-        .env("HOME", cwd.join(".test-home"))
-        .env("XDG_CONFIG_HOME", cwd.join(".test-config"))
-        .env("APPDATA", cwd.join(".test-config"))
-        .env_remove("HEXIS_NAMESPACE")
-        .env_remove("FS_META_NAMESPACE")
-        .env_remove("HEXIS_INDEX_DIR")
-        .env_remove("XMETA_INDEX_DIR");
-    command
+#[test]
+fn migrate_is_explicitly_unsupported_outside_windows() {
+    if cfg!(windows) {
+        return;
+    }
+    let temp = tempdir().unwrap();
+    write_file(&temp.path().join("note.md"), "content");
+
+    let output = run(temp.path(), &["migrate", ".", "--dry-run"]);
+    assert_failure(&output, 5);
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Windows"));
+
+    let output = run(temp.path(), &["--json", "migrate", "."]);
+    assert_failure(&output, 5);
+    assert_eq!(stderr_json(&output)["error"]["code"], "unsupported");
+}
+
+#[cfg(windows)]
+#[test]
+fn migrate_rejects_a_link_or_reparse_root() {
+    let temp = tempdir().unwrap();
+    let target = temp.path().join("target");
+    fs::create_dir(&target).unwrap();
+    let link = temp.path().join("link");
+    if let Err(error) = std::os::windows::fs::symlink_dir(&target, &link) {
+        if error.raw_os_error() == Some(1314) {
+            return; // Creating symlinks requires Developer Mode or privilege.
+        }
+        panic!("failed to create link: {error}");
+    }
+    assert_failure(&run(temp.path(), &["migrate", "link"]), 4);
+    assert_failure(&run(temp.path(), &["migrate", "link/."]), 4);
+    assert_failure(&run(temp.path(), &["migrate", "link/"]), 4);
+}
+
+#[cfg(windows)]
+#[test]
+fn migrate_recurses_over_file_and_folder_schema() {
+    let temp = tempdir().unwrap();
+    let cwd = temp.path();
+    fs::create_dir_all(cwd.join("root/sub")).unwrap();
+    write_file(&cwd.join("root/sub/file"), "unchanged");
+    let schema = cwd.join("root:space.eidos.meta.schema");
+    let props = cwd.join("root/sub/file:space.eidos.meta");
+    write_file(&schema, r#"{"version":1,"fields":[]}"#);
+    write_file(&props, r#"{"rating":5}"#);
+    let preview = run(cwd, &["migrate", "root", "--dry-run", "--json"]);
+    assert_ok(&preview);
+    assert_eq!(
+        stdout_json(&preview)["candidates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(fs::read(&schema).is_ok() && fs::read(&props).is_ok());
+    for expected in [2, 0] {
+        let result = run(cwd, &["migrate", "root", "--json"]);
+        assert_ok(&result);
+        assert_eq!(stdout_json(&result)["migrated"], expected);
+    }
+    for ads in [&schema, &props] {
+        assert_eq!(
+            fs::read(ads).unwrap_err().kind(),
+            std::io::ErrorKind::NotFound
+        );
+    }
+    assert_eq!(
+        fs_meta::properties::read(&cwd.join("root"), "space.eidos.meta.schema").unwrap()["version"],
+        1
+    );
+    assert_eq!(
+        stdout_json(&run(cwd, &["get", "root/sub/file", "rating", "--json"])),
+        5
+    );
+    assert_eq!(fs::read(cwd.join("root/sub/file")).unwrap(), b"unchanged");
 }
 
 fn run(cwd: &Path, args: &[&str]) -> Output {
@@ -543,14 +607,14 @@ fn namespace_env_is_used_and_flag_wins() {
     let cwd = temp.path();
     write_file(&cwd.join("note.txt"), "content");
 
-    let set = xmeta(cwd)
+    let set = hexis(cwd)
         .env("FS_META_NAMESPACE", "space.eidos.env")
         .args(["set", "note.txt", "a=env"])
         .output()
         .unwrap();
     assert_ok(&set);
 
-    let get = xmeta(cwd)
+    let get = hexis(cwd)
         .env("FS_META_NAMESPACE", "space.eidos.env")
         .args(["get", "note.txt", "a", "--text"])
         .output()
@@ -558,7 +622,7 @@ fn namespace_env_is_used_and_flag_wins() {
     assert_ok(&get);
     assert_eq!(String::from_utf8(get.stdout).unwrap(), "env\n");
 
-    let overridden = xmeta(cwd)
+    let overridden = hexis(cwd)
         .env("FS_META_NAMESPACE", "space.eidos.env")
         .args(["-n", DEFAULT_NAMESPACE, "get", "note.txt", "a"])
         .output()
@@ -1092,7 +1156,7 @@ fn namespace_precedence_is_cli_then_env_then_project_then_user() {
         "space.eidos.project\n"
     );
 
-    let env = xmeta(cwd)
+    let env = hexis(cwd)
         .env("FS_META_NAMESPACE", "space.eidos.env")
         .args(["config", "get"])
         .output()
@@ -1255,7 +1319,7 @@ fn index_sync_status_clear_and_write_through() {
     write_file(&space.join("b.md"), "beta");
 
     let run_with_cache = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_xmeta"))
+        Command::new(env!("CARGO_BIN_EXE_hexis"))
             .current_dir(cwd)
             .env("HOME", cwd.join(".test-home"))
             .env("XDG_CONFIG_HOME", cwd.join(".test-config"))
@@ -1264,7 +1328,7 @@ fn index_sync_status_clear_and_write_through() {
             .env_remove("FS_META_NAMESPACE")
             .args(args)
             .output()
-            .expect("failed to run xmeta")
+            .expect("failed to run hexis")
     };
 
     let space_str = space.to_string_lossy().into_owned();
@@ -1321,7 +1385,7 @@ fn index_sync_status_clear_and_write_through() {
         serde_json::json!([{"id": "b.md", "rating": 5}, {"id": "a.md", "rating": 3}])
     );
 
-    // Write-through from `xmeta set` updates existing index immediately for cached queries
+    // Write-through from `hexis set` updates existing index immediately for cached queries
     assert_ok(&run_with_cache(&["set", &a_str, "rating:=10"]));
     let q2 = run_with_cache(&[
         "--json",
@@ -1348,7 +1412,7 @@ fn index_sync_status_clear_and_write_through() {
 }
 
 #[test]
-fn hexis_and_xmeta_interop_storage_schema_and_json_output() {
+fn hexis_storage_schema_and_json_output() {
     let temp = tempdir().unwrap();
     let cwd = temp.path();
     let space = cwd.join("space");
@@ -1358,26 +1422,23 @@ fn hexis_and_xmeta_interop_storage_schema_and_json_output() {
     write_file(&space.join("notes.md"), "# notes");
     write_file(&space.join("report.pdf"), "%PDF");
 
-    // Write schema and properties using legacy `xmeta` binary into default space.eidos.meta
-    let set_schema = xmeta(&space)
+    // Write schema and properties using `hexis` into default space.eidos.meta
+    let set_schema = hexis(&space)
         .env("XMETA_INDEX_DIR", &cache_dir)
         .args(["schema", "set", ".", "project TEXT, rating INTEGER"])
         .output()
         .unwrap();
     assert_ok(&set_schema);
-    assert!(
-        String::from_utf8_lossy(&set_schema.stderr).contains("deprecated"),
-        "expected deprecation warning on non-json xmeta invocation"
-    );
+    assert!(set_schema.stderr.is_empty());
 
-    let set_props = xmeta(&space)
+    let set_props = hexis(&space)
         .env("XMETA_INDEX_DIR", &cache_dir)
         .args(["set", "notes.md", "project=Reef", "rating:=5"])
         .output()
         .unwrap();
     assert_ok(&set_props);
 
-    let set_pdf = xmeta(&space)
+    let set_pdf = hexis(&space)
         .env("XMETA_INDEX_DIR", &cache_dir)
         .args(["set", "report.pdf", "project=Reef", "rating:=4"])
         .output()
@@ -1392,26 +1453,15 @@ fn hexis_and_xmeta_interop_storage_schema_and_json_output() {
         Some(br#"{"project":"Reef","rating":5}"#.to_vec())
     );
 
-    // Read and query with `hexis --json` and `xmeta --json`: stdout, stderr, exit code must match
+    // Query typed fields through the CLI.
     let sql = "SELECT id, project, rating FROM files WHERE is_dir = 0 ORDER BY id";
     let hexis_query = hexis(&space)
         .env("HEXIS_INDEX_DIR", &cache_dir)
         .args(["--json", "query", ".", sql])
         .output()
         .unwrap();
-    let xmeta_query = xmeta(&space)
-        .env("XMETA_INDEX_DIR", &cache_dir)
-        .args(["--json", "query", ".", sql])
-        .output()
-        .unwrap();
     assert_ok(&hexis_query);
-    assert_ok(&xmeta_query);
-    assert_eq!(hexis_query.stdout, xmeta_query.stdout);
-    assert!(
-        xmeta_query.stderr.is_empty(),
-        "xmeta --json must not emit deprecation warning on stderr: {}",
-        String::from_utf8_lossy(&xmeta_query.stderr)
-    );
+    assert!(hexis_query.stderr.is_empty());
     assert_eq!(
         stdout_json(&hexis_query)["rows"],
         serde_json::json!([
@@ -1425,27 +1475,14 @@ fn hexis_and_xmeta_interop_storage_schema_and_json_output() {
         .args(["--json", "get", "notes.md"])
         .output()
         .unwrap();
-    let xmeta_get = xmeta(&space)
-        .args(["--json", "get", "notes.md"])
-        .output()
-        .unwrap();
     assert_ok(&hexis_get);
-    assert_ok(&xmeta_get);
-    assert_eq!(hexis_get.stdout, xmeta_get.stdout);
-    assert!(xmeta_get.stderr.is_empty());
-
+    assert!(hexis_get.stderr.is_empty());
     let hexis_err = hexis(&space)
         .args(["--json", "get", "notes.md", "missing_key"])
         .output()
         .unwrap();
-    let xmeta_err = xmeta(&space)
-        .args(["--json", "get", "notes.md", "missing_key"])
-        .output()
-        .unwrap();
     assert_failure(&hexis_err, 3);
-    assert_failure(&xmeta_err, 3);
-    assert_eq!(hexis_err.stderr, xmeta_err.stderr);
-    assert_eq!(stderr_json(&xmeta_err)["error"]["code"], "not_found");
+    assert_eq!(stderr_json(&hexis_err)["error"]["code"], "not_found");
 }
 
 #[test]
@@ -1553,18 +1590,11 @@ fn hexis_config_and_env_dual_read_precedence() {
         .unwrap()
         .contains("new-idx"));
 
-    // 5. Version output matches each binary name
+    // 5. Version output matches the binary name
     let hexis_ver = hexis(cwd).arg("--version").output().unwrap();
     assert_ok(&hexis_ver);
     assert_eq!(
         String::from_utf8(hexis_ver.stdout).unwrap().trim(),
         format!("hexis {}", env!("CARGO_PKG_VERSION"))
-    );
-
-    let xmeta_ver = xmeta(cwd).arg("--version").output().unwrap();
-    assert_ok(&xmeta_ver);
-    assert_eq!(
-        String::from_utf8(xmeta_ver.stdout).unwrap().trim(),
-        format!("xmeta {}", env!("CARGO_PKG_VERSION"))
     );
 }

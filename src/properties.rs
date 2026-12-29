@@ -1,7 +1,7 @@
 //! Namespace-level property operations shared by the SQL functions and the CLI.
 //!
 //! The envelope stored on disk is a JSON object. Property writes are direct
-//! xattr/ADS updates; they are not part of SQLite transactions.
+//! xattr/EA updates; they are not part of SQLite transactions.
 use serde_json::{Map, Value};
 use std::fs::File;
 use std::path::Path;
@@ -207,11 +207,7 @@ fn remove_bytes(file: &File, _path: &Path, namespace: &str) -> Result<(), Proper
     #[cfg(windows)]
     {
         let _ = file;
-        match std::fs::remove_file(crate::meta::stream_path(_path, namespace)?) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(error.into()),
-        }
+        Ok(crate::meta::clear_metadata(_path, namespace)?)
     }
     #[cfg(not(any(unix, windows)))]
     {

@@ -9,8 +9,8 @@ const zh = Astro.props.locale === 'zh';
     <div class="lead">
       <div class="folio"><i></i> {zh?'文件管理田野指南':'A field guide to file metadata'}</div>
       <h1>{zh?'为每个文件':'Custom properties'}{' '}<em>{zh?'添加自定义属性。':'for every file.'}</em></h1>
-      <p>{zh?'笔记、观测数据、研究报告。用 xmeta 给它们添加相同的属性，用 SQL 一起查询。':'Give your notes, data, and reports the same fields. Query the whole project with SQL.'}</p>
-      <div class="links"><a href="#install">{zh?'安装 xmeta':'Install xmeta'} <span>↓</span></a><a href="#story">{zh?'读一则小故事':'Read the story'} ↘</a></div>
+      <p>{zh?'笔记、观测数据、研究报告。用 Hexis 给它们添加相同的属性，用 SQL 一起查询。':'Give your notes, data, and reports the same fields. Query the whole project with SQL.'}</p>
+      <div class="links"><a href="#install">{zh?'安装 Hexis':'Install Hexis'} <span>↓</span></a><a href="#story">{zh?'读一则小故事':'Read the story'} ↘</a></div>
     </div>
     <figure>
       <svg viewBox="0 0 570 530" role="img" aria-label={zh?'候鸟迁徙报告与随附的观测表和笔记':'An illustrated migration report, field notes, and a bird count spreadsheet'}>
@@ -83,7 +83,7 @@ const zh = Astro.props.locale === 'zh';
     <article>
       <div><span class="folio">02 &nbsp; / &nbsp; report.pdf + counts.csv</span>
         <h2>{zh?'那报告和数据呢？':'What about the PDF and CSV?'}</h2>
-        <p>{zh?'xmeta 把同名属性保存在文件系统里。给每份文件单独设值，PDF 的排版、CSV 的列和原来的 Frontmatter 都保持原样。':'With xmeta, give each file the same two fields. Values live in the filesystem, separate from frontmatter. Your report keeps its layout and your spreadsheet keeps its columns.'}</p></div>
+        <p>{zh?'Hexis 把同名属性保存在文件系统里。给每份文件单独设值，PDF 的排版、CSV 的列和原来的 Frontmatter 都保持原样。':'With Hexis, give each file the same two fields. Values live in the filesystem, separate from frontmatter. Your report keeps its layout and your spreadsheet keeps its columns.'}</p></div>
       <div class="register">
         <table><thead><tr><th>{zh?'文件':'File'}</th><th>project</th><th>status</th></tr></thead>
         <tbody>{files.map(f=><tr data-status={f.status}><td>{f.name}</td><td>Atlas</td><td>{f.status}</td></tr>)}</tbody></table>

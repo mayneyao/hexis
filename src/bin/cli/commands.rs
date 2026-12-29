@@ -33,6 +33,7 @@ fn run_inner(cli: Cli) -> Result<(), CliError> {
             let resolved = config::resolve(namespace.as_deref(), config_file.as_deref(), target)?;
             let namespace = resolved.namespace;
             match command {
+                Command::Migrate(args) => super::migrate::run(&namespace, json, args),
                 Command::Get(args) => get(&namespace, json, args),
                 Command::Set(args) => set(&namespace, json, args),
                 Command::Unset(args) => unset(&namespace, json, args),
@@ -49,6 +50,7 @@ fn run_inner(cli: Cli) -> Result<(), CliError> {
 
 fn command_target(command: &Command) -> Option<&Path> {
     match command {
+        Command::Migrate(args) => Some(&args.path),
         Command::Get(args) => Some(&args.path),
         Command::Set(args) => Some(&args.path),
         Command::Unset(args) => Some(&args.path),

@@ -1,10 +1,19 @@
 use std::collections::HashMap;
 use std::{fs::File, path::Path};
 
+#[cfg(windows)]
+mod ea;
+#[cfg(windows)]
+pub use ea::migrate_ads;
+
 /// Opens an existing regular file or directory without following a final link.
 /// On Windows, retain the handle throughout ADS operations to deny deletion of
 /// the base entry; creating a stream must never recreate a missing base file.
 pub(crate) fn open_metadata_target(path: &Path) -> std::io::Result<File> {
+    open_target(path, false, false)
+}
+
+fn open_target(path: &Path, _write_ea: bool, _migrating: bool) -> std::io::Result<File> {
     // Trailing separators and `/.` must not let a directory link become an
     // intermediate component that bypasses the no-follow open flags.
     let target = path.components().as_path();
@@ -18,8 +27,13 @@ pub(crate) fn open_metadata_target(path: &Path) -> std::io::Result<File> {
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
+        // FILE_READ_ATTRIBUTES, FILE_READ_EA, SYNCHRONIZE. Only migration
+        // needs FILE_WRITE_ATTRIBUTES to restore the time after ADS removal.
+        let access =
+            0x100088 | if _write_ea { 0x10 } else { 0 } | if _migrating { 0x100 } else { 0 };
         options
-            .share_mode(0x1 | 0x2) // FILE_SHARE_READ | FILE_SHARE_WRITE
+            .access_mode(access)
+            .share_mode(if _migrating { 1 } else { 3 })
             .custom_flags(0x02000000 | 0x00200000); // BACKUP_SEMANTICS | OPEN_REPARSE_POINT
     }
     let file = options.open(target)?;
@@ -78,12 +92,7 @@ pub fn read_envelope(path: &Path, namespace: &str) -> std::io::Result<Option<Vec
     }
     #[cfg(windows)]
     {
-        let _file = open_metadata_target(path)?;
-        match std::fs::read(stream_path(path, namespace)?) {
-            Ok(bytes) => Ok(Some(bytes)),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-            Err(error) => Err(error),
-        }
+        ea::read(path, namespace)
     }
     #[cfg(not(any(unix, windows)))]
     {
@@ -104,8 +113,7 @@ pub fn restore_envelope(path: &Path, namespace: &str, bytes: Option<&[u8]>) -> s
     }
     #[cfg(windows)]
     {
-        let _file = open_metadata_target(path)?;
-        std::fs::write(stream_path(path, namespace)?, bytes)
+        ea::write(path, namespace, Some(bytes))
     }
     #[cfg(not(any(unix, windows)))]
     {
@@ -305,8 +313,7 @@ pub fn write_metadata(
 
     #[cfg(windows)]
     {
-        let _file = open_metadata_target(path)?;
-        std::fs::write(stream_path(path, namespace)?, &bytes)
+        ea::write(path, namespace, Some(&bytes))
     }
 
     #[cfg(not(any(unix, windows)))]
@@ -338,12 +345,7 @@ pub fn clear_metadata(path: &Path, namespace: &str) -> std::io::Result<()> {
 
     #[cfg(windows)]
     {
-        let _file = open_metadata_target(path)?;
-        match std::fs::remove_file(stream_path(path, namespace)?) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(e),
-        }
+        ea::write(path, namespace, None)
     }
 
     #[cfg(not(any(unix, windows)))]

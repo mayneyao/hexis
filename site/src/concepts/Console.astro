@@ -11,7 +11,7 @@ const steps = zh ? [
 ] : [
   ['Read','Markdown has frontmatter.','A note starts with a project and a status. Obsidian Bases can filter notes by these fields. What about the PDF and CSV beside it?'],
   ['Define','Give the folder two fields.','Start in a fresh Atlas folder. This command replaces existing field definitions, so check them first with schema get.'],
-  ['Write','Attach values to each file.','xmeta stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.'],
+  ['Write','Attach values to each file.','Hexis stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.'],
   ['Query','Find everything up for review.','Query the folder with SQL. The finished note drops out, leaving the report and the data. No database import required.']
 ];
 const commands = [{command:'cat notes.md',output:'---\nproject: Atlas\nstatus: Done\n---\n# Migration log'},...demoScenes.slice(1)];
@@ -22,7 +22,7 @@ const commands = [{command:'cat notes.md',output:'---\nproject: Atlas\nstatus: D
       <div class="label"><i></i> {zh?'本地运行 · 内置 SQLite':'Local CLI / SQLite inside'}</div>
       <h1>{zh?'为每个文件':'Custom properties'}{' '}<span>{zh?'添加自定义属性。':'for every file.'}</span></h1>
       <p>{zh?'用一套字段标记任意格式的文件，用 SQL 查询整个文件夹。':'Tag files of any format. Query the whole folder with SQL.'}</p>
-      <div class="actions"><a href="#install">{zh?'安装 xmeta':'Install xmeta'} ↓</a><a href="#run">{zh?'运行演示':'Run demo'} ↘</a></div>
+      <div class="actions"><a href="#install">{zh?'安装 Hexis':'Install Hexis'} ↓</a><a href="#run">{zh?'运行演示':'Run demo'} ↘</a></div>
     </div>
     <svg class="plot" viewBox="0 0 460 370" aria-hidden="true">
       <defs>
@@ -65,7 +65,7 @@ const commands = [{command:'cat notes.md',output:'---\nproject: Atlas\nstatus: D
     </div>
   </section>
   <section class="spec">
-    <div><b>01 / {zh?'原生存储':'Storage'}</b><p>{zh?'macOS 和 Linux 用扩展属性，Windows 用 NTFS 备用数据流。':'Extended attributes on macOS and Linux. NTFS alternate data streams on Windows.'}</p></div>
+    <div><b>01 / {zh?'原生存储':'Storage'}</b><p>{zh?'macOS 和 Linux 用扩展属性，Windows 用 NTFS 扩展属性。':'Extended attributes on macOS and Linux. NTFS extended attributes on Windows.'}</p></div>
     <div><b>02 / {zh?'查询':'Queries'}</b><p>{zh?'文件是行，属性是列。内置 SQLite，可以直接用 SQL 筛选。':'Files become rows. Properties become columns. Filter them with the built-in SQLite engine.'}</p></div>
     <div><b>03 / {zh?'可移植性':'Portability'}</b><p>{zh?'跨盘复制或归档前，先确认目标文件系统与工具会保留这些属性。':'Before copying or archiving, check that your tools and destination preserve native properties.'}</p></div>
   </section>

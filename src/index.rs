@@ -1,6 +1,6 @@
 //! External derived SQLite attribute index for fast custom-property filtering and sorting.
 //!
-//! The filesystem and native xattr/ADS envelopes remain the sole source of truth.
+//! The filesystem and native xattr/EA envelopes remain the sole source of truth.
 //! The index database is a rebuildable cache stored outside the indexed directory tree.
 
 use crate::fs_scanner::{
@@ -279,7 +279,7 @@ fn open_index(path: &Path, identity: &str) -> Result<Connection, String> {
             .pragma_query_value(None, "application_id", |r| r.get(0))
             .map_err(|e| e.to_string())?;
         if id != APPLICATION_ID {
-            return Err("Existing file is not an xmeta attribute index".into());
+            return Err("Existing file is not a Hexis attribute index".into());
         }
         let valid: bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM index_meta WHERE key='identity' AND value=?1) AND EXISTS(SELECT 1 FROM index_meta WHERE key='schema_version' AND value=?2)", [identity, SCHEMA_VERSION], |r| r.get(0)).map_err(|e| e.to_string())?;
         if !valid {
@@ -951,7 +951,7 @@ fn upsert_single_row(
     Ok(())
 }
 
-/// Write-through helper for `xmeta set/unset/patch/clear`.
+/// Write-through helper for `hexis set/unset/patch/clear`.
 /// Walks ancestor directories and updates any existing default index DBs.
 pub fn write_through_for_target(path: &Path, namespace: &str) {
     let Ok(canonical) = fs::canonicalize(path) else {

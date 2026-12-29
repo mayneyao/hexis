@@ -1,6 +1,6 @@
 ---
 export function getStaticPaths() {
-  return process.env.XMETA_CONCEPTS === '1' ? [{ params: {overview: undefined} }] : [];
+  return process.env.HEXIS_CONCEPTS === '1' ? [{ params: {overview: undefined} }] : [];
 }
 const ideas = [
   ['a','田野手册','用一份观鸟报告讲清楚 Frontmatter 和原生属性的区别。'],
@@ -13,10 +13,10 @@ const ideas = [
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex"/>
-  <title>xmeta · 三个落地页方案</title>
+  <title>Hexis · 三个落地页方案</title>
 </head>
 <body>
-  <header><strong>xmeta</strong><span>落地页设计预览</span><button lang="en" aria-pressed="true">EN</button><button lang="zh" aria-pressed="false">中文</button></header>
+  <header><strong>Hexis</strong><span>落地页设计预览</span><button lang="en" aria-pressed="true">EN</button><button lang="zh" aria-pressed="false">中文</button></header>
   <main>{ideas.map(([id,title,body])=><a href={id+'/en/'} data-design={id}>
     <div><iframe inert tabindex="-1" title={title} src={id+'/en/'}></iframe></div>
     <h2><small>{id.toUpperCase()}</small>{title}<span>↗</span></h2><p>{body}</p>

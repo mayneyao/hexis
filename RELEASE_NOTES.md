@@ -1,8 +1,11 @@
-# xmeta 0.7.0
+# Hexis 0.8.0
 
-## Attribute indexes
+- Use `hexis` for all CLI commands. Installers and archives now ship one CLI. Update scripts to use the new command before upgrading. Existing user files and settings are left in place.
+- The loadable SQLite extension remains `fs_meta`. The default metadata namespace remains `space.eidos.meta`.
+- Windows now stores properties in native NTFS extended attributes (EA). Legacy alternate data streams (ADS) remain readable. Writes to a legacy namespace require migration first.
 
-- Filter and sort file properties using a persistent local SQLite index. File properties continue to live in native metadata on each file.
-- Use `xmeta index sync PATH` to build or refresh an index and `xmeta query PATH --index cached` to query the last synchronized state. Use `xmeta index status PATH` to inspect it or `xmeta index clear PATH` to remove it.
-- The default `auto` mode checks the directory for changes before indexed scans. Use `--index none` for a live scan. Queries by exact file path read directly from the filesystem.
-- Explicit index paths are bound to their directory, namespace and ignore rules. Opening an unrelated file or an incompatible cache reports an error.
+## Upgrading on Windows
+
+Back up the target with an ADS-aware tool, then run `hexis migrate PATH --dry-run`. Review the results before running `hexis migrate PATH`. Migration processes directories recursively, verifies the new bytes before removing a stream and preserves conflicting copies. NTFS shares about 64 KiB of EA space per file.
+
+[Install Hexis](https://eidos.space/hexis#install) · [CLI reference](https://eidos.space/hexis/docs/cli.md)

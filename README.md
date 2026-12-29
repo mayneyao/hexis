@@ -10,7 +10,7 @@ SQL queries require no separate installation or database file. The `fs_meta`
 extension can also be embedded in existing SQLite applications. Files and
 directories become rows; properties such as tags, ratings, and status become
 typed columns. Metadata is stored natively in extended attributes (xattr) on
-macOS/Linux or NTFS alternate data streams (ADS) on Windows.
+macOS/Linux or NTFS extended attributes on Windows.
 
 SQL queries can use a rebuildable local attribute index. File properties and
 folder schemas stay in native metadata (`space.eidos.meta` and
@@ -18,14 +18,13 @@ folder schemas stay in native metadata (`space.eidos.meta` and
 
 - **SQL over your files**: filter, sort, aggregate, and update files without
   writing traversal scripts.
-- **Native OS metadata**: xattr / ADS, with no external `attr` tool.
+- **Native OS metadata**: xattr / EA, with no external `attr` tool.
 - **Dynamic schema**: declare `tags`, `rating`, `status`, or any other property as
   a column without migrations.
 - **Fast point lookups**: `WHERE id = '...'` resolves a file directly instead of
   walking the tree.
 - **One CLI**: `hexis` handles direct metadata edits, folder schemas, and SQL
-  queries. A compatibility `xmeta` shim/symlink is installed alongside `hexis` so
-  existing scripts keep working.
+  queries.
 - **Folder-local schema**: field declarations live in the root folder's extended
   attributes and are shared by CLI queries and SQLite integrations.
 
@@ -75,12 +74,11 @@ remain the direct editing interface. See the [CLI reference](docs/cli.md).
 cargo build --release
 ```
 
-This produces the loadable extension, the primary `hexis` CLI, and the `xmeta`
-compatibility binary:
+This builds the loadable extension and the `hexis` CLI:
 
-- macOS: `target/release/libfs_meta.dylib`, `target/release/hexis`, `target/release/xmeta`
-- Linux: `target/release/libfs_meta.so`, `target/release/hexis`, `target/release/xmeta`
-- Windows: `target/release/fs_meta.dll`, `target/release/hexis.exe`, `target/release/xmeta.exe`
+- macOS: `target/release/libfs_meta.dylib`, `target/release/hexis`
+- Linux: `target/release/libfs_meta.so`, `target/release/hexis`
+- Windows: `target/release/fs_meta.dll`, `target/release/hexis.exe`
 
 ### Open a folder as a table
 
@@ -128,7 +126,7 @@ Explicit `fields` overrides the stored schema. On Windows, load
 ### Direct property edits
 
 The installers verify the native binary's checksum and version, install `hexis`
-to `~/.local/bin`, and create an `xmeta` compatibility symlink/shim. Re-run to
+to `~/.local/bin`. Re-run to
 update. Manual binaries and `SHA256SUMS` are on
 [GitHub Releases](https://github.com/mayneyao/hexis/releases/latest).
 For source builds, use `cargo install --path . --locked`.
@@ -161,7 +159,7 @@ server.
 # User-wide default.
 hexis config set space.eidos.notes
 
-# Project default: creates or updates the nearest .hexis.json (or existing .xmeta.json).
+# Project default: creates or updates the nearest .hexis.json.
 hexis config set --project space.eidos.notes
 
 hexis config          # effective namespace, source, and config paths
@@ -178,14 +176,12 @@ Project config is a small JSON object:
 ```
 
 Resolution order: `--namespace` → `HEXIS_NAMESPACE` (fallback
-`FS_META_NAMESPACE`) → `--config` → nearest `.hexis.json` (fallback
-`.xmeta.json`) → user config `$XDG_CONFIG_HOME/hexis/config.json` (fallback
-`xmeta/config.json`) → `space.eidos.meta`.
+`FS_META_NAMESPACE`) → `--config` → nearest `.hexis.json` → user config `$XDG_CONFIG_HOME/hexis/config.json` → `space.eidos.meta`.
 
 ## How it works
 
 ```text
-hexis query ──▶ bundled SQLite + fs_meta ──▶ filesystem stats + xattr / ADS
+hexis query ──▶ bundled SQLite + fs_meta ──▶ filesystem stats + xattr / EA
 SQLite app  ──▶ loadable fs_meta         ──▶ the same storage and semantics
 ```
 
@@ -208,7 +204,7 @@ read-only; use the CLI property commands for edits.
 
 ## Safety and limits
 
-- Requires writable xattr / ADS support on the target filesystem.
+- Requires writable xattr / EA support on the target filesystem.
 - Copies, archives, and sync tools may drop native metadata; check preservation
   when transferring files or folder schemas.
 - Property commands require existing targets and never create target files.
@@ -250,5 +246,9 @@ cargo test
 ```
 
 Runs unit tests and end-to-end integration tests against the system `sqlite3` CLI
-and the built `hexis` and `xmeta` binaries. Set `SQLITE3_BIN` to an
+and the built `hexis` binary. Set `SQLITE3_BIN` to an
 extension-enabled SQLite CLI if needed. CI covers macOS, Linux, and Windows.
+
+## Windows metadata migration
+
+Hexis uses NTFS extended attributes (EA). Older alternate data streams (ADS) remain readable. Before editing a legacy namespace, back up the folder with an ADS-aware tool and preview the changes with `hexis migrate PATH --dry-run`. Run `hexis migrate PATH` only after reviewing the plan. Migration verifies the EA bytes before removing each stream. Conflicting copies are preserved. The EA space budget is about 64 KiB per file, shared across attributes.
