@@ -52,31 +52,46 @@ const en = {
     title: "Beyond filenames and folders.",
     question: ["Markdown has frontmatter.", "What about every other file?"],
     note: "A survey of the outer reef",
-    intro: "Relying on deeply nested folder trees and long filenames makes files that span multiple projects hard to classify. Markdown notes work around this with frontmatter, letting tools like Obsidian Bases filter by properties.",
-    answer: "But PDFs, CSVs, videos, images, audio files, spreadsheets, and archives have no frontmatter. With Hexis, every format gets the same structured fields—stored natively in the filesystem, separate from file contents.",
+    intro:
+      "Relying on deeply nested folder trees and long filenames makes files that span multiple projects hard to classify. Markdown notes work around this with frontmatter, letting tools like Obsidian Bases filter by properties.",
+    answer:
+      "But PDFs, CSVs, videos, images, audio files, spreadsheets, and archives have no frontmatter. With Hexis, every format gets the same structured fields—stored natively in the filesystem, separate from file contents.",
   },
   model: {
     label: "Under the surface",
     title: "Metadata lives with your files.",
     details: [
-      { title: "Native storage", text: "Hexis uses extended attributes on macOS and Linux, and NTFS extended attributes on Windows. File contents stay intact." },
-      { title: "Built-in SQLite", text: "Define fields on a folder. Filter, sort, and group its files without importing them into a database. You can also embed the fs_meta SQLite extension in your app." },
-      { title: "Moving files?", text: "Some tools discard native properties when copying, syncing, or archiving. Check that your tools and destination preserve them." },
+      {
+        title: "Native storage",
+        text: "Hexis uses extended attributes on macOS and Linux, and NTFS extended attributes on Windows. File contents stay intact.",
+      },
+      {
+        title: "Built-in SQLite",
+        text: "Define fields on a folder. Filter, sort, and group its files without importing them into a database. You can also embed the fs_meta SQLite extension in your app.",
+      },
+      {
+        title: "Moving files?",
+        text: "Some tools discard native properties when copying, syncing, or archiving. Check that your tools and destination preserve them.",
+      },
     ],
     docs: "SQLite extension",
   },
   agent: {
     label: "Automation",
     title: "For humans, scripts, and AI agents.",
-    description: "A script can tag a file today. An agent can find it tomorrow using the same properties, even in a new conversation.",
-    prompt: "Find every file in the Reef project that still needs review, then list the reports and datasets separately.",
+    description:
+      "A script can tag a file today. An agent can find it tomorrow using the same properties, even in a new conversation.",
+    prompt:
+      "Find every file in the Reef project that still needs review, then list the reports and datasets separately.",
     action: "Read the agent guide",
   },
   gui: {
     label: "Eidos Lite",
     title: "Explore your files visually.",
-    description: "Use Eidos Lite to browse a table or gallery. It shares Hexis’s default namespace,",
-    detail: ". Add matching fields to your Space to see values written by the CLI. Editing properties in Lite requires Spark.",
+    description:
+      "Use Eidos Lite to browse a table or gallery. It shares Hexis’s default namespace,",
+    detail:
+      ". Add matching fields to your Space to see values written by the CLI. Editing properties in Lite requires Spark.",
     action: "File properties in Eidos Lite",
     href: "https://eidos.space/spark#file-metadata",
   },
@@ -144,16 +159,27 @@ const zh: typeof en = {
     title: "文件名和文件夹之外。",
     question: ["Markdown 有 Frontmatter，", "那其他格式的文件呢？"],
     note: "外礁调查记录",
-    intro: "靠层层嵌套的目录树和长串文件名来管理文件，一旦文件横跨多个项目，就非常不容易分类。Markdown 笔记可以在开头写上 Frontmatter，借助 Obsidian Bases 等工具按属性筛选。",
-    answer: "但 CSV、PDF、视频、图片、音频、电子表格和设计稿等格式并没有这种机制。用 Hexis，任何文件都能拥有统一的结构化字段——属性值直接保存在文件系统里，完全不改动文件内容。",
+    intro:
+      "靠层层嵌套的目录树和长串文件名来管理文件，一旦文件横跨多个项目，就非常不容易分类。Markdown 笔记可以在开头写上 Frontmatter，借助 Obsidian Bases 等工具按属性筛选。",
+    answer:
+      "但 CSV、PDF、视频、图片、音频、电子表格和设计稿等格式并没有这种机制。用 Hexis，任何文件都能拥有统一的结构化字段——属性值直接保存在文件系统里，完全不改动文件内容。",
   },
   model: {
     label: "深入水下",
     title: "元数据就存在文件上。",
     details: [
-      { title: "原生存储", text: "在 macOS 和 Linux 上，Hexis 使用扩展属性。在 Windows 上，它使用 NTFS 扩展属性。文件内容保持原样。" },
-      { title: "内置 SQLite", text: "给文件夹定义字段，就能对文件进行筛选、排序和分组，无需先导入数据库。也可以在应用中嵌入 fs_meta SQLite 扩展。" },
-      { title: "准备移动文件？", text: "部分工具在复制、同步或压缩时会丢弃原生属性。请先确认所用工具和目标文件系统能保留这些属性。" },
+      {
+        title: "原生存储",
+        text: "在 macOS 和 Linux 上，Hexis 使用扩展属性。在 Windows 上，它使用 NTFS 扩展属性。文件内容保持原样。",
+      },
+      {
+        title: "内置 SQLite",
+        text: "给文件夹定义字段，就能对文件进行筛选、排序和分组，无需先导入数据库。也可以在应用中嵌入 fs_meta SQLite 扩展。",
+      },
+      {
+        title: "准备移动文件？",
+        text: "部分工具在复制、同步或压缩时会丢弃原生属性。请先确认所用工具和目标文件系统能保留这些属性。",
+      },
     ],
     docs: "了解 SQLite 扩展",
   },

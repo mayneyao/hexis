@@ -1,46 +1,111 @@
 ---
-const trees = Array.from({length: 9}, (_, i) => i);
+const trees = Array.from({ length: 9 }, (_, i) => i);
 ---
+
 <div class="coast" aria-hidden="true">
   <svg viewBox="0 0 1200 260" shape-rendering="crispEdges">
     <g class="sun">
-    <circle cx="883" cy="134" r="102" fill="#ffce51"/>
-    {Array.from({length: 7}, (_, i) => <path fill="#a4e8f3" d={`M759 ${115+i*17}h246v${2+i}H759Z`}/>)}
+      <circle cx="883" cy="134" r="102" fill="#ffce51" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <path fill="#a4e8f3" d={`M759 ${115 + i * 17}h246v${2 + i}H759Z`} />
+      ))}
     </g>
-    {[54,342,640,996].map((x,i) => <path fill="#fffde8" transform={`translate(${x} ${[80,22,73,39][i]})`} d="M0 36h16V22h25V6h50v10h23v12h26v8Z"/>)}
-    <path fill="#45acc0" d="M0 152H1200V260H0Z"/>
-    {Array.from({length:80}, (_,i) => <rect fill={i%3?'#86dbe0':'#d6fbdf'} x={i*127%1200} y={154+i*39%102} width={7+i*13%52} height="4"/>)}
-    {[false,true].map(right => <g transform={right?'translate(1200 0) scale(-1 1)':undefined}>
-      <g class="shore">
-      <path fill="#448f84" d="M-2000 87H0V177H-2000Z"/>
-      <path fill="#163f43" d="M-2000 133H0V260H-2000Z"/>
-      <path fill="#8bb842" d="M-2000 151H0V199H-2000Z"/>
-      {Array.from({length:15},(_,i)=><path transform={`translate(${-36*(i+1)} ${147-(i*31)%32})`} d="M-8 20V0H-27V-12H-16V-29H-8V-52H5V-26H13V-11H20V0H3V20Z" fill="#195249"/>)}
-      <path d="M0 87h54v22h54v24h73v20h84v11h50v13H0Z" fill="#448f84"/>
-      <path d="M0 133h40v19h30v27h125v18h70v11h35v15h92v22h39v15H0Z" fill="#163f43"/>
-      <path d="M0 151h44v17h60v12h94v16h67v13h39v15h92v11H266v-11h-80v-15H66v-10H0Z" fill="#8bb842"/>
-      {trees.map(k=><path transform={`translate(${k*29} ${153+k*7}) scale(${1-.075*k})`} d="M0 0v-31h-20v-13h10v-16h9v-25h9v24h10v17h9v13H7V0Z" fill="#195249"/>)}
+    {[54, 342, 640, 996].map((x, i) => (
+      <path
+        fill="#fffde8"
+        transform={`translate(${x} ${[80, 22, 73, 39][i]})`}
+        d="M0 36h16V22h25V6h50v10h23v12h26v8Z"
+      />
+    ))}
+    <path fill="#45acc0" d="M0 152H1200V260H0Z" />
+    {Array.from({ length: 80 }, (_, i) => (
+      <rect
+        fill={i % 3 ? "#86dbe0" : "#d6fbdf"}
+        x={(i * 127) % 1200}
+        y={154 + ((i * 39) % 102)}
+        width={7 + ((i * 13) % 52)}
+        height="4"
+      />
+    ))}
+    {[false, true].map((right) => (
+      <g transform={right ? "translate(1200 0) scale(-1 1)" : undefined}>
+        <g class="shore">
+          <path fill="#448f84" d="M-2000 87H0V177H-2000Z" />
+          <path fill="#163f43" d="M-2000 133H0V260H-2000Z" />
+          <path fill="#8bb842" d="M-2000 151H0V199H-2000Z" />
+          {Array.from({ length: 15 }, (_, i) => (
+            <path
+              transform={`translate(${-36 * (i + 1)} ${147 - ((i * 31) % 32)})`}
+              d="M-8 20V0H-27V-12H-16V-29H-8V-52H5V-26H13V-11H20V0H3V20Z"
+              fill="#195249"
+            />
+          ))}
+          <path d="M0 87h54v22h54v24h73v20h84v11h50v13H0Z" fill="#448f84" />
+          <path d="M0 133h40v19h30v27h125v18h70v11h35v15h92v22h39v15H0Z" fill="#163f43" />
+          <path
+            d="M0 151h44v17h60v12h94v16h67v13h39v15h92v11H266v-11h-80v-15H66v-10H0Z"
+            fill="#8bb842"
+          />
+          {trees.map((k) => (
+            <path
+              transform={`translate(${k * 29} ${153 + k * 7}) scale(${1 - 0.075 * k})`}
+              d="M0 0v-31h-20v-13h10v-16h9v-25h9v24h10v17h9v13H7V0Z"
+              fill="#195249"
+            />
+          ))}
+        </g>
       </g>
-    </g>)}
+    ))}
     <g transform="translate(580 129)">
-      <path d="M0 80H93L75 100H17Z" fill="#173e42"/>
-      <path d="M44 75V0h-5v15h-7v14h-7v15h-9v14H8v17Z" fill="#fff9de"/>
-      <path d="M53 14v61h32V60h-8V45h-8V30h-8V14Z" fill="#ef6945"/>
+      <path d="M0 80H93L75 100H17Z" fill="#173e42" />
+      <path d="M44 75V0h-5v15h-7v14h-7v15h-9v14H8v17Z" fill="#fff9de" />
+      <path d="M53 14v61h32V60h-8V45h-8V30h-8V14Z" fill="#ef6945" />
     </g>
-    <g class="flock">{Array.from({length:5},(_,i)=><path transform={`translate(${706+i*37} ${58-(i%3)*13})`} d="M0 0h8v4h8v-4h8v4h-5v4H6V4H0Z" fill="#193735"/>)}</g>
+    <g class="flock">
+      {Array.from({ length: 5 }, (_, i) => (
+        <path
+          transform={`translate(${706 + i * 37} ${58 - (i % 3) * 13})`}
+          d="M0 0h8v4h8v-4h8v4h-5v4H6V4H0Z"
+          fill="#193735"
+        />
+      ))}
+    </g>
   </svg>
 </div>
 <style>
-  .coast { overflow:hidden; display:flex; justify-content:center; }
-  svg { overflow:visible; width:100%; max-width:1550px; flex:none; }
-  @media(max-width:740px) {
-    svg { width:137%; }
-    .sun,.flock { transform:translateX(-60px); }
-    .shore { transform:translateX(55px); }
+  .coast {
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
   }
-  @media(max-width:490px) {
-    svg { width:155%; }
-    .sun,.flock { transform:translateX(-96px); }
-    .shore { transform:translateX(78px); }
+  svg {
+    overflow: visible;
+    width: 100%;
+    max-width: 1550px;
+    flex: none;
+  }
+  @media (max-width: 740px) {
+    svg {
+      width: 137%;
+    }
+    .sun,
+    .flock {
+      transform: translateX(-60px);
+    }
+    .shore {
+      transform: translateX(55px);
+    }
+  }
+  @media (max-width: 490px) {
+    svg {
+      width: 155%;
+    }
+    .sun,
+    .flock {
+      transform: translateX(-96px);
+    }
+    .shore {
+      transform: translateX(78px);
+    }
   }
 </style>

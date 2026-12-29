@@ -1,74 +1,247 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import InstallCommand from '../../../components/InstallCommand.astro';
-import FieldGuide from '../../../concepts/FieldGuide.astro';
-import Desktop from '../../../concepts/Desktop.astro';
-import Console from '../../../concepts/Console.astro';
-import { repository, docs, version } from '../../../data/project';
-import type { Locale } from '../../../data/i18n';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import InstallCommand from "../../../components/InstallCommand.astro";
+import FieldGuide from "../../../concepts/FieldGuide.astro";
+import Desktop from "../../../concepts/Desktop.astro";
+import Console from "../../../concepts/Console.astro";
+import { repository, docs, version } from "../../../data/project";
+import type { Locale } from "../../../data/i18n";
 
 export function getStaticPaths() {
-  if (process.env.HEXIS_CONCEPTS !== '1') return [];
-  return ['a','b','c'].flatMap(design => ['en','zh'].map(language => ({params:{design,language}})));
+  if (import.meta.env.HEXIS_CONCEPTS !== "1") return [];
+  return ["a", "b", "c"].flatMap((design) =>
+    ["en", "zh"].map((language) => ({ params: { design, language } })),
+  );
 }
 const { design, language } = Astro.params;
 const locale = language as Locale;
-const zh = locale === 'zh';
-const page = (id:string, lang = locale) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ideas/${id}/${lang}/`;
-const Variant = design === 'a' ? FieldGuide : design === 'b' ? Desktop : Console;
+const zh = locale === "zh";
+const page = (id: string, lang = locale) =>
+  `${import.meta.env.BASE_URL.replace(/\/$/, "")}/ideas/${id}/${lang}/`;
+const Variant = design === "a" ? FieldGuide : design === "b" ? Desktop : Console;
 ---
+
 <BaseLayout locale={locale}>
-<div class:list={['concept', design]}>
-  <header class="wrap">
-    <a href="#top" class="brand"><svg width="33" height="33" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M6 12h20l8 8h24v34H6V12Zm8 16v6h8v-6h-8Zm16 0v6h20v-6H30ZM14 40v6h8v-6h-8Zm16 0v6h20v-6H30Z" fill="currentColor" fill-rule="evenodd"/>
-      <path d="M6 12h20l8 8H6v-8Z" fill="var(--accent)"/></svg>Hexis</a>
-    <nav aria-label={zh?'方案切换':'Compare designs'}>
-      {['a','b','c'].map(id=><a aria-current={id===design?'page':undefined} href={page(id)}>{id.toUpperCase()}</a>)}
-    </nav>
-    <a class="docs" href={docs+'/cli.md'}>{zh?'文档':'Docs'}</a>
-    <a class="repo" href={repository}>GitHub ↗</a>
-    <a href={page(design!,zh?'en':'zh')} lang={zh?'en':'zh-CN'}>{zh?'EN':'中文'}</a>
-  </header>
-  <main id="main">
-    <Variant locale={locale}/>
-    <section class="setup wrap">
-      <div><h2>{zh?'安装 Hexis':'Install Hexis'}</h2>
-      <p>{zh?'内置 SQLite，可直接在终端查询文件。':'SQLite is built in. Query your files right from the terminal.'}</p></div>
-      <InstallCommand locale={locale}/>
-    </section>
-  </main>
-  <footer class="wrap"><span>Hexis / v{version}</span><a href={docs+'/cli.md'}>{zh?'命令行文档':'CLI docs'}</a><a href={repository}>GitHub ↗</a><a href="#top">{zh?'回到顶部':'Top'} ↑</a></footer>
-</div>
+  <div class:list={["concept", design]}>
+    <header class="wrap">
+      <a href="#top" class="brand">
+        <svg width="33" height="33" viewBox="0 0 64 64" aria-hidden="true">
+          <path
+            d="M6 12h20l8 8h24v34H6V12Zm8 16v6h8v-6h-8Zm16 0v6h20v-6H30ZM14 40v6h8v-6h-8Zm16 0v6h20v-6H30Z"
+            fill="currentColor"
+            fill-rule="evenodd"
+          />
+          <path d="M6 12h20l8 8H6v-8Z" fill="var(--accent)" />
+        </svg>
+        Hexis
+      </a>
+      <nav aria-label={zh ? "方案切换" : "Compare designs"}>
+        {["a", "b", "c"].map((id) => (
+          <a aria-current={id === design ? "page" : undefined} href={page(id)}>
+            {id.toUpperCase()}
+          </a>
+        ))}
+      </nav>
+      <a class="docs" href={docs + "/cli.md"}>
+        {zh ? "文档" : "Docs"}
+      </a>
+      <a class="repo" href={repository}>
+        GitHub ↗
+      </a>
+      <a href={page(design!, zh ? "en" : "zh")} lang={zh ? "en" : "zh-CN"}>
+        {zh ? "EN" : "中文"}
+      </a>
+    </header>
+    <main id="main">
+      <Variant locale={locale} />
+      <section class="setup wrap">
+        <div>
+          <h2>{zh ? "安装 Hexis" : "Install Hexis"}</h2>
+          <p>
+            {zh
+              ? "内置 SQLite，可直接在终端查询文件。"
+              : "SQLite is built in. Query your files right from the terminal."}
+          </p>
+        </div>
+        <InstallCommand locale={locale} />
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Hexis / v{version}</span>
+      <a href={docs + "/cli.md"}>{zh ? "命令行文档" : "CLI docs"}</a>
+      <a href={repository}>GitHub ↗</a>
+      <a href="#top">{zh ? "回到顶部" : "Top"} ↑</a>
+    </footer>
+  </div>
 </BaseLayout>
 <style>
-  .concept { background:var(--paper); color:var(--ink); font-family:var(--face); --face:var(--sans); --width:1220px; }
-  .a { --paper:#f8f4e9; --ink:#212820; --muted:#555a4b; --accent:#bb3d1a; --rule:#bcb9a7; --display:Georgia,'Times New Roman','Songti SC',serif; }
-  .b { --paper:#f6f9ff; --ink:#112341; --muted:#4a617e; --accent:#175ce2; --rule:#ccdbf1; --face:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; --display:var(--face); background:radial-gradient(ellipse 78% 580px at 50% 640px,#96c7ff 0%,#d6e9ff 55%,transparent 100%),linear-gradient(#fff,#f1f7ff 600px,#fff 1200px); }
-  .c { --paper:#101210; --ink:#f1f4eb; --muted:#abb4a8; --accent:#c4ff4a; --rule:#353b33; --face:var(--mono); --display:'Helvetica Neue',Arial,sans-serif; }
-  .concept :global(.wrap) { width:min(var(--width),90%); margin-inline:auto; }
-  header,footer,nav,.brand { display:flex; align-items:center; }
-  header,footer { gap:clamp(16px,2.4vw,40px); font-size:14px; }
-  header { min-height:82px; }
-  .a header,.c header { border-bottom:1px solid var(--rule); }
-  header a,footer a { text-decoration:none; }
-  header a:hover,footer a:hover { color:var(--accent); }
-  .brand { gap:7px; font:600 27px var(--sans); letter-spacing:-1.6px; margin-right:auto; }
-  nav { gap:2px; padding:3px; border:1px solid var(--rule); border-radius:24px; }
-  nav a { text-align:center; font:13px/29px var(--mono); width:32px; border-radius:20px; }
-  nav a[aria-current] { color:var(--paper); background:var(--ink); }
-  .c nav,.c nav a { border-radius:0; }
-  .c nav a[aria-current] { background:var(--accent); }
-  .setup { border-top:1px solid var(--rule); display:grid; grid-template-columns: 1fr 1.25fr; gap:35px; align-items:center; padding-block:72px; }
-  h2 {font:500 clamp(36px,4vw,60px)/1.15 var(--display); letter-spacing:-.04em}
-  .b h2,.c h2 {font-weight:700}
-  p {margin-top:12px; max-width:42ch; color:var(--muted); font-size:15px}
-  .setup :global(.installer) {margin:0; min-width:0}
-  .setup :global(.install-command) { border:1px solid var(--rule); align-items:center; padding:6px 12px; }
-  .b .setup :global(.install-command) { border-radius:14px;background:white }
-  .setup :global(.copy-button) {color:var(--accent)}
-  footer { padding-block:26px; border-top:1px solid var(--rule);color:var(--muted);font-size:13px; }
-  footer span {margin-right:auto}
-  @media(max-width:800px){.setup{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:42px}header{min-height:68px}}
-  @media(max-width:600px){.repo,.docs{display:none}.brand{font-size:23px}header{gap:14px}footer{font-size:11px;gap:10px}}
+  .concept {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--face);
+    --face: var(--sans);
+    --width: 1220px;
+  }
+  .a {
+    --paper: #f8f4e9;
+    --ink: #212820;
+    --muted: #555a4b;
+    --accent: #bb3d1a;
+    --rule: #bcb9a7;
+    --display: Georgia, "Times New Roman", "Songti SC", serif;
+  }
+  .b {
+    --paper: #f6f9ff;
+    --ink: #112341;
+    --muted: #4a617e;
+    --accent: #175ce2;
+    --rule: #ccdbf1;
+    --face: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --display: var(--face);
+    background:
+      radial-gradient(ellipse 78% 580px at 50% 640px, #96c7ff 0%, #d6e9ff 55%, transparent 100%),
+      linear-gradient(#fff, #f1f7ff 600px, #fff 1200px);
+  }
+  .c {
+    --paper: #101210;
+    --ink: #f1f4eb;
+    --muted: #abb4a8;
+    --accent: #c4ff4a;
+    --rule: #353b33;
+    --face: var(--mono);
+    --display: "Helvetica Neue", Arial, sans-serif;
+  }
+  .concept :global(.wrap) {
+    width: min(var(--width), 90%);
+    margin-inline: auto;
+  }
+  header,
+  footer,
+  nav,
+  .brand {
+    display: flex;
+    align-items: center;
+  }
+  header,
+  footer {
+    gap: clamp(16px, 2.4vw, 40px);
+    font-size: 14px;
+  }
+  header {
+    min-height: 82px;
+  }
+  .a header,
+  .c header {
+    border-bottom: 1px solid var(--rule);
+  }
+  header a,
+  footer a {
+    text-decoration: none;
+  }
+  header a:hover,
+  footer a:hover {
+    color: var(--accent);
+  }
+  .brand {
+    gap: 7px;
+    font: 600 27px var(--sans);
+    letter-spacing: -1.6px;
+    margin-right: auto;
+  }
+  nav {
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 24px;
+  }
+  nav a {
+    text-align: center;
+    font: 13px/29px var(--mono);
+    width: 32px;
+    border-radius: 20px;
+  }
+  nav a[aria-current] {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .c nav,
+  .c nav a {
+    border-radius: 0;
+  }
+  .c nav a[aria-current] {
+    background: var(--accent);
+  }
+  .setup {
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 35px;
+    align-items: center;
+    padding-block: 72px;
+  }
+  h2 {
+    font: 500 clamp(36px, 4vw, 60px)/1.15 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .b h2,
+  .c h2 {
+    font-weight: 700;
+  }
+  p {
+    margin-top: 12px;
+    max-width: 42ch;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .setup :global(.installer) {
+    margin: 0;
+    min-width: 0;
+  }
+  .setup :global(.install-command) {
+    border: 1px solid var(--rule);
+    align-items: center;
+    padding: 6px 12px;
+  }
+  .b .setup :global(.install-command) {
+    border-radius: 14px;
+    background: white;
+  }
+  .setup :global(.copy-button) {
+    color: var(--accent);
+  }
+  footer {
+    padding-block: 26px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer span {
+    margin-right: auto;
+  }
+  @media (max-width: 800px) {
+    .setup {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding-block: 42px;
+    }
+    header {
+      min-height: 68px;
+    }
+  }
+  @media (max-width: 600px) {
+    .repo,
+    .docs {
+      display: none;
+    }
+    .brand {
+      font-size: 23px;
+    }
+    header {
+      gap: 14px;
+    }
+    footer {
+      font-size: 11px;
+      gap: 10px;
+    }
+  }
 </style>

@@ -1,152 +1,691 @@
 ---
-import type { Locale } from '../data/i18n';
-import { files } from '../data/demo';
-interface Props { locale: Locale }
-const zh = Astro.props.locale === 'zh';
-const actions = files.map((_,i)=>zh?['在 Markdown 笔记开头，Frontmatter 用几行文字记录项目和状态。Obsidian Bases 能按这些属性筛选笔记。试试旁边的 PDF。','一份 PDF 报告也能有相同的属性。Hexis 把值写进文件系统，报告里的图文一字不动。','不用往 CSV 多加一列。给整个文件设置状态，再按状态一起筛选这三份资料。'][i]:['Markdown frontmatter gives your note a project and status. Obsidian Bases can filter notes by those fields. Now select the PDF.','Same project, different format. Hexis attaches properties to the PDF without changing a single page.','Give the whole CSV a status without adding a column. Filter by that status across all three files.'][i]);
+import type { Locale } from "../data/i18n";
+import { files } from "../data/demo";
+interface Props {
+  locale: Locale;
+}
+const zh = Astro.props.locale === "zh";
+const actions = files.map((_, i) =>
+  zh
+    ? [
+        "在 Markdown 笔记开头，Frontmatter 用几行文字记录项目和状态。Obsidian Bases 能按这些属性筛选笔记。试试旁边的 PDF。",
+        "一份 PDF 报告也能有相同的属性。Hexis 把值写进文件系统，报告里的图文一字不动。",
+        "不用往 CSV 多加一列。给整个文件设置状态，再按状态一起筛选这三份资料。",
+      ][i]
+    : [
+        "Markdown frontmatter gives your note a project and status. Obsidian Bases can filter notes by those fields. Now select the PDF.",
+        "Same project, different format. Hexis attaches properties to the PDF without changing a single page.",
+        "Give the whole CSV a status without adding a column. Filter by that status across all three files.",
+      ][i],
+);
 ---
+
 <section class="intro wrap">
-  <h1>{zh?'为每个文件':'Custom properties'}{' '}<span>{zh?'添加自定义属性。':'for every file.'}</span></h1>
-  <p>{zh?'如果 PDF 和 CSV 也能像 Markdown 笔记一样拥有属性呢？':'What if PDFs and CSVs had properties just like your Markdown notes?'}</p>
-  <div class="cta"><a href="#install">{zh?'安装 Hexis':'Install Hexis'} ↓</a><a href="#atlas">{zh?'试用示例文件':'Explore sample files'}</a></div>
+  <h1>
+    {zh ? "为每个文件" : "Custom properties"}{" "}
+    <span>{zh ? "添加自定义属性。" : "for every file."}</span>
+  </h1>
+  <p>
+    {zh
+      ? "如果 PDF 和 CSV 也能像 Markdown 笔记一样拥有属性呢？"
+      : "What if PDFs and CSVs had properties just like your Markdown notes?"}
+  </p>
+  <div class="cta">
+    <a href="#install">{zh ? "安装 Hexis" : "Install Hexis"} ↓</a>
+    <a href="#atlas">{zh ? "试用示例文件" : "Explore sample files"}</a>
+  </div>
 </section>
 <div class="wrap desk" id="atlas">
   <div class="window">
     <div class="toolbar">
-      <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
-      <strong><svg viewBox="0 0 24 20" width="21" aria-hidden="true"><path d="M1 4Q1 2 3 2H10L13 5H21Q23 5 23 7V16Q23 18 21 18H3Q1 18 1 16Z" fill="#4798fb"/><rect x="1" y="7" width="22" height="11" rx="2" fill="#77bdff"/></svg>Atlas</strong>
-      <div class="filters" aria-label={zh?'筛选示例文件':'Filter sample files'} role="group">
-        <button aria-pressed="true" data-filter="All">{zh?'全部':'All files'}</button>
-        <button aria-pressed="false" data-filter="Review">{zh?'待审核':'Review'}</button>
-        <button aria-pressed="false" data-filter="Done">{zh?'已完成':'Done'}</button>
+      <span class="traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <strong>
+        <svg viewBox="0 0 24 20" width="21" aria-hidden="true">
+          <path d="M1 4Q1 2 3 2H10L13 5H21Q23 5 23 7V16Q23 18 21 18H3Q1 18 1 16Z" fill="#4798fb" />
+          <rect x="1" y="7" width="22" height="11" rx="2" fill="#77bdff" />
+        </svg>
+        Atlas
+      </strong>
+      <div class="filters" aria-label={zh ? "筛选示例文件" : "Filter sample files"} role="group">
+        <button aria-pressed="true" data-filter="All">
+          {zh ? "全部" : "All files"}
+        </button>
+        <button aria-pressed="false" data-filter="Review">
+          {zh ? "待审核" : "Review"}
+        </button>
+        <button aria-pressed="false" data-filter="Done">
+          {zh ? "已完成" : "Done"}
+        </button>
       </div>
     </div>
     <div class="workspace">
       <div class="browser">
-        <div class="files" role="group" aria-label={zh?'选择文件':'Select a file'}>
-          {files.map((file,i)=><button class="file" aria-pressed={String(i===0)} data-status={file.status} data-name={file.name} data-hint={actions[i]}>
-            <span class:list={['sheet','sheet'+i]} aria-hidden="true">
-              {i===0?<span class="md">---<br/>project: Atlas<br/>status: Done<br/>---<br/><b># Field notes</b><br/>Spring survey</span>:i===1?<span class="pdf">Bird census<svg viewBox="0 0 92 56"><circle cx="62" cy="22" r="16" fill="#f9bd60"/><path d="M0 30Q15 26 45 39T92 32V56H0Z" fill="#91b5b9"/><path d="M0 34L23 42 38 40 77 50 92 46V56H0" fill="#396576"/><path d="M8 14Q23 11 30 23Q33 11 47 6Q35 15 30 28Z" fill="#122744"/></svg><i/><i/></span>:<span class="csv">{['Day','N','1','32','2','59','3','41','4','26','5','32'].map(val=><span>{val}</span>)}</span>}
-              <span class="kind">{['MD','PDF','CSV'][i]}</span>
-            </span>
-            <span class="name">{file.name}</span><span class="tag">{file.status}</span>
-          </button>)}
+        <div class="files" role="group" aria-label={zh ? "选择文件" : "Select a file"}>
+          {files.map((file, i) => (
+            <button
+              class="file"
+              aria-pressed={i === 0 ? "true" : "false"}
+              data-status={file.status}
+              data-name={file.name}
+              data-hint={actions[i]}
+            >
+              <span class:list={["sheet", "sheet" + i]} aria-hidden="true">
+                {i === 0 ? (
+                  <span class="md">
+                    ---
+                    <br />
+                    project: Atlas
+                    <br />
+                    status: Done
+                    <br />
+                    ---
+                    <br />
+                    <b># Field notes</b>
+                    <br />
+                    Spring survey
+                  </span>
+                ) : i === 1 ? (
+                  <span class="pdf">
+                    Bird census
+                    <svg viewBox="0 0 92 56">
+                      <circle cx="62" cy="22" r="16" fill="#f9bd60" />
+                      <path d="M0 30Q15 26 45 39T92 32V56H0Z" fill="#91b5b9" />
+                      <path d="M0 34L23 42 38 40 77 50 92 46V56H0" fill="#396576" />
+                      <path d="M8 14Q23 11 30 23Q33 11 47 6Q35 15 30 28Z" fill="#122744" />
+                    </svg>
+                    <i />
+                    <i />
+                  </span>
+                ) : (
+                  <span class="csv">
+                    {["Day", "N", "1", "32", "2", "59", "3", "41", "4", "26", "5", "32"].map(
+                      (val) => (
+                        <span>{val}</span>
+                      ),
+                    )}
+                  </span>
+                )}
+                <span class="kind">{["MD", "PDF", "CSV"][i]}</span>
+              </span>
+              <span class="name">{file.name}</span>
+              <span class="tag">{file.status}</span>
+            </button>
+          ))}
         </div>
-        <p class="empty" hidden>{zh?'没有符合条件的文件。选择「全部」查看其他文件。':'No matches. Select All files to see the whole folder.'}</p>
-        <p class="hint" aria-live="polite">{actions[0]}</p>
+        <p class="empty" hidden>
+          {zh
+            ? "没有符合条件的文件。选择「全部」查看其他文件。"
+            : "No matches. Select All files to see the whole folder."}
+        </p>
+        <p class="hint" aria-live="polite">
+          {actions[0]}
+        </p>
       </div>
       <aside>
         <div class="detail">
           <strong data-filename>{files[0].name}</strong>
-          <small>{zh?'文件属性':'File properties'}</small>
-          <div class="field"><span>project</span><b>Atlas</b></div>
-          <label class="field" for="status">status
-            <select id="status"><option>Done</option><option>Review</option></select>
+          <small>{zh ? "文件属性" : "File properties"}</small>
+          <div class="field">
+            <span>project</span>
+            <b>Atlas</b>
+          </div>
+          <label class="field" for="status">
+            status
+            <select id="status">
+              <option>Done</option>
+              <option>Review</option>
+            </select>
           </label>
           <code data-command>hexis set notes.md project=Atlas status=Done</code>
         </div>
       </aside>
     </div>
-    <div class="bottom"><span data-count aria-live="polite">3 / 3</span><span>{zh?'交互示例 · 只改变示例数据':'Interactive example · Sample files only'}</span></div>
+    <div class="bottom">
+      <span data-count aria-live="polite">
+        3 / 3
+      </span>
+      <span>{zh ? "交互示例 · 只改变示例数据" : "Interactive example · Sample files only"}</span>
+    </div>
   </div>
 </div>
 <section class="explain wrap">
-  <div><h2>{zh?'从笔记，到整个文件夹。':'From one note to a whole folder.'}</h2>
-    <p>{zh?'Hexis 是命令行工具。它把属性保存在文件系统中，和 Markdown 里的 Frontmatter 各自独立。上方是一个模拟文件夹，可以试着改状态。':'Hexis is a CLI. It stores values in the filesystem, separately from Markdown frontmatter. Try changing a file’s status in the mock folder above.'}</p>
+  <div>
+    <h2>{zh ? "从笔记，到整个文件夹。" : "From one note to a whole folder."}</h2>
+    <p>
+      {zh
+        ? "Hexis 是命令行工具。它把属性保存在文件系统中，和 Markdown 里的 Frontmatter 各自独立。上方是一个模拟文件夹，可以试着改状态。"
+        : "Hexis is a CLI. It stores values in the filesystem, separately from Markdown frontmatter. Try changing a file’s status in the mock folder above."}
+    </p>
   </div>
   <div class="query">
-    <small>{zh?'实时查询预览':'Live query preview'}</small>
+    <small>{zh ? "实时查询预览" : "Live query preview"}</small>
     <pre data-query>SELECT id, status FROM files WHERE project = 'Atlas' ORDER BY id</pre>
-    <div data-rows>{[...files].reverse().map(f=><div><span>{f.name}</span><b>{f.status}</b></div>)}</div>
+    <div data-rows>
+      {[...files].reverse().map((f) => (
+        <div>
+          <span>{f.name}</span>
+          <b>{f.status}</b>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 <script>
-  const files = [...document.querySelectorAll<HTMLButtonElement>('.file')];
-  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-  const status = document.querySelector<HTMLSelectElement>('#status')!;
-  const get = (q:string) => document.querySelector<HTMLElement>(q)!;
-  let current = files[0], filter = 'All';
-  function render(){
-    filters.forEach(btn=>btn.setAttribute('aria-pressed', String(btn.dataset.filter===filter)));
-    files.forEach(btn=>{
-      btn.hidden = filter!=='All' && btn.dataset.status!==filter;
-      btn.querySelector('.tag')!.textContent=btn.dataset.status!;
+  const files = [...document.querySelectorAll<HTMLButtonElement>(".file")];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const status = document.querySelector<HTMLSelectElement>("#status")!;
+  const get = (q: string) => document.querySelector<HTMLElement>(q)!;
+  let current = files[0],
+    filter = "All";
+  function render() {
+    filters.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.filter === filter)),
+    );
+    files.forEach((btn) => {
+      btn.hidden = filter !== "All" && btn.dataset.status !== filter;
+      btn.querySelector(".tag")!.textContent = btn.dataset.status!;
     });
-    const visible = files.filter(btn=>!btn.hidden);
-    if(current.hidden && visible.length) current=visible[0];
-    files.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===current && !btn.hidden)));
-    get('.detail').hidden=get('.hint').hidden=!visible.length;
-    get('.empty').hidden=!!visible.length;
-    get('[data-count]').textContent=visible.length+' / '+files.length;
-    get('[data-filename]').textContent=current.dataset.name!;
-    get('.hint').textContent=current.dataset.hint!;
-    status.value=current.dataset.status!;
-    get('[data-command]').textContent='hexis set '+current.dataset.name+' project=Atlas status='+status.value;
-    get('[data-query]').textContent="SELECT id, status FROM files WHERE project = 'Atlas'"+(filter==='All'?'':" AND status = '"+filter+"'")+" ORDER BY id";
-    get('[data-rows]').replaceChildren(...visible.sort((a,b)=>a.dataset.name!.localeCompare(b.dataset.name!)).map(btn=>{
-      const row=document.createElement('div'), label=document.createElement('span'), val=document.createElement('b');
-      label.textContent=btn.dataset.name!;val.textContent=btn.dataset.status!;row.append(label,val);return row;
-    }));
+    const visible = files.filter((btn) => !btn.hidden);
+    if (current.hidden && visible.length) current = visible[0];
+    files.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(btn === current && !btn.hidden)),
+    );
+    get(".detail").hidden = get(".hint").hidden = !visible.length;
+    get(".empty").hidden = !!visible.length;
+    get("[data-count]").textContent = visible.length + " / " + files.length;
+    get("[data-filename]").textContent = current.dataset.name!;
+    get(".hint").textContent = current.dataset.hint!;
+    status.value = current.dataset.status!;
+    get("[data-command]").textContent =
+      "hexis set " + current.dataset.name + " project=Atlas status=" + status.value;
+    get("[data-query]").textContent =
+      "SELECT id, status FROM files WHERE project = 'Atlas'" +
+      (filter === "All" ? "" : " AND status = '" + filter + "'") +
+      " ORDER BY id";
+    get("[data-rows]").replaceChildren(
+      ...visible
+        .sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!))
+        .map((btn) => {
+          const row = document.createElement("div"),
+            label = document.createElement("span"),
+            val = document.createElement("b");
+          label.textContent = btn.dataset.name!;
+          val.textContent = btn.dataset.status!;
+          row.append(label, val);
+          return row;
+        }),
+    );
   }
-  files.forEach(btn=>btn.onclick=()=>{current=btn;render()});
-  filters.forEach(btn=>btn.onclick=()=>{filter=btn.dataset.filter!;render()});
-  status.onchange=()=>{current.dataset.status=status.value;render();if(current.hidden)filters[0].focus()};
+  files.forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        current = btn;
+        render();
+      }),
+  );
+  filters.forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        filter = btn.dataset.filter!;
+        render();
+      }),
+  );
+  status.onchange = () => {
+    current.dataset.status = status.value;
+    render();
+    if (current.hidden) filters[0].focus();
+  };
 </script>
 <style>
-  h1,h2{font:700 clamp(62px,7.2vw,110px)/.98 var(--face);letter-spacing:-.052em}
-  .intro{text-align:center;padding-block:clamp(38px,4vw,70px) 52px}
-  h1 span{display:block;color:var(--accent)}
-  h1:lang(zh-CN){font-size:clamp(50px,6vw,94px);line-height:1.17;letter-spacing:-.04em}
-  .intro p{font-size:clamp(17px,1.55vw,23px);letter-spacing:-.025em;margin:24px auto;color:var(--muted);text-wrap:balance}
-  .cta,.toolbar,.filters,.traffic,strong,.field,.bottom,.files{display:flex;align-items:center}
-  .cta{gap:12px;justify-content:center}
-  .cta a{font-size:15px;font-weight:600;border-radius:99px;padding:13px 22px;text-decoration:none;background:#ffffffbf;color:var(--accent);box-shadow:0 2px 6px #183f7414}
-  .cta a:first-child{background:var(--accent);color:white;box-shadow:0 6px 16px #2163e63b}
-  .cta a:hover{transform:translateY(-2px)}
-  .desk{max-width:1050px;padding:9px;background:#ffffff5c;border:1px solid #fff9;border-radius:28px;box-shadow:0 22px 56px -18px #14477b55}
-  .window{border-radius:19px;overflow:hidden;background:white;box-shadow:0 2px 7px #15376926;font-size:14px}
-  .toolbar{padding:14px 24px;background:linear-gradient(#fbfdff,#f1f5fb);gap:24px;border-bottom:1px solid #d7dfed}
-  .traffic{gap:7px}.traffic i{background:#ff665e;border-radius:50%;width:12px;height:12px}.traffic i:nth-child(2){background:#ffbe43}.traffic i:last-child{background:#37c950}
-  strong{gap:8px;font-size:17px;letter-spacing:-.02em}
-  .filters{margin-left:auto;background:#e4eaf3;padding:3px;border-radius:10px}
-  button{background:none;border:0}
-  .filters button{font-size:13px;color:#425472;border-radius:7px;padding:5px 16px}
-  .filters [aria-pressed=true]{background:white;box-shadow:0 1px 4px #172f5826;color:var(--ink);font-weight:500}
-  .workspace{display:grid;grid-template-columns:minmax(0,1fr) 30%;min-height:322px}
-  .browser{display:flex;flex-direction:column;padding:28px 4% 20px;justify-content:center;gap:20px}
-  .files{justify-content:center;gap:3%}
-  .file{width:30%;padding:18px 0 12px;border-radius:15px;display:grid;justify-items:center;gap:6px;border:1px solid transparent}
-  .file:hover{background:#f6f8fb}.file[aria-pressed=true]{background:#eef5ff;border-color:#bdd9ff}
-  .sheet{width:102px;height:128px;border-radius:8px;display:block;position:relative;background:white;box-shadow:0 6px 12px #10295520,0 1px 3px #1a42623b;text-align:left;margin-bottom:8px}
-  .sheet:after{content:'';position:absolute;top:-1px;right:-1px;width:24px;height:24px;background:linear-gradient(45deg,#e0e6ee 45%,#fff 49%);border-radius:0 8px 0 6px;box-shadow:-1px 2px 2px #0001}
-  .file[aria-pressed=true] .sheet:after{background:linear-gradient(45deg,#d1e2f9 45%,#eef5ff 49%)}
-  .kind{position:absolute;left:-6px;bottom:10px;color:white;font:700 12px/22px var(--face);padding-inline:8px;background:#3873db;border-radius:4px;box-shadow:0 2px 4px #172a4930}
-  .sheet1 .kind{background:#e94b44}.sheet2 .kind{background:#0ea469}
-  .md,.pdf{display:block;padding:12px;font:8px/1.65 var(--mono);color:#43536a}
-  .pdf{font:600 10px/1.8 var(--serif);padding:19px 10px}
-  .pdf svg{display:block;background:#faebca;margin-bottom:6px}
-  .pdf i{display:block;background:#d0d8e3;height:3px;margin:3px 0}
-  .csv{display:grid;grid-template-columns:1fr 1fr;font:8px/13px var(--mono);margin:14px 12px;text-align:center;background:#dfebe5;gap:1px}
-  .csv span{background:white}.csv span:nth-child(-n+2){background:#ceeee0}
-  .name{font-weight:500;letter-spacing:-.02em}
-  .tag{padding:1px 8px;border-radius:20px;color:#116449;background:#daf7ea;font-size:11px}
-  [data-status=Review] .tag{background:#fff1d6;color:#935213}
-  .hint,.empty{color:var(--muted);text-align:center;font-size:14px;line-height:1.5;min-height:42px;margin:auto 0 0;text-wrap:balance}
-  aside{border-left:1px solid #e4eaf3;background:#f9fbfe;padding:34px 9%}
-  small{display:block;font-weight:600;color:var(--muted);margin:23px 0 8px}
-  .field{border-bottom:1px solid #e5ebf4;padding:12px 0;justify-content:space-between;color:var(--muted)}
-  b{color:var(--ink);font-weight:500}
-  select{background:#fff;border:1px solid #c8d3e4;color:#204989;border-radius:6px;font:inherit;padding:5px;cursor:pointer}
-  code{display:block;color:#2157b0;overflow-wrap:anywhere;line-height:1.7;margin-top:24px}
-  .bottom{justify-content:space-between;border-top:1px solid #e4eaf3;padding:10px 20px;font-size:12px;color:var(--muted)}
-  .explain{max-width:1050px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8%;padding-block:100px}
-  h2{font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.05em}
-  h2:lang(zh-CN){line-height:1.3}
-  .explain p{margin-top:20px;color:var(--muted);font-size:18px}
-  .query{padding:22px 28px;border-radius:16px;background:#edf4ff}
-  .query small{margin:0;color:var(--accent)}
-  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-  [data-rows] :global(div){display:flex;justify-content:space-between;border-top:1px solid #cfddf4;padding:8px 0}
-  @media(max-width:850px){.workspace,.explain{grid-template-columns:minmax(0,1fr)}.explain{gap:24px;padding-block:60px}aside{padding:14px 20px;border-left:none}.detail{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{padding:0 0 6px}.field:last-of-type{gap:5px}small{display:none}code,strong{grid-column:1/-1;margin:0}.traffic{display:none}.toolbar{padding:12px}.browser{padding:16px 2%}}
-  @media(max-width:580px){.intro{padding-block:30px 36px}h1{font-size:10.15vw}h1:lang(zh-CN){font-size:9.6vw}.cta a{font-size:13px;padding:11px 12px}.desk{padding:4px;border-radius:20px}.window{border-radius:16px}.toolbar{gap:6px;padding:10px}.filters button{font-size:12px;padding:6px 8px}.toolbar strong{font-size:14px;gap:4px}.sheet{zoom:.68}.name{font-size:12px}.file{width:32%;padding:12px 0 8px}.files{gap:1%}.hint{font-size:13px;padding-inline:6px}.detail{grid-template-columns:1fr}.bottom{font-size:10px;padding:9px}.query{padding:20px}}
+  h1,
+  h2 {
+    font: 700 clamp(62px, 7.2vw, 110px)/0.98 var(--face);
+    letter-spacing: -0.052em;
+  }
+  .intro {
+    text-align: center;
+    padding-block: clamp(38px, 4vw, 70px) 52px;
+  }
+  h1 span {
+    display: block;
+    color: var(--accent);
+  }
+  h1:lang(zh-CN) {
+    font-size: clamp(50px, 6vw, 94px);
+    line-height: 1.17;
+    letter-spacing: -0.04em;
+  }
+  .intro p {
+    font-size: clamp(17px, 1.55vw, 23px);
+    letter-spacing: -0.025em;
+    margin: 24px auto;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+  .cta,
+  .toolbar,
+  .filters,
+  .traffic,
+  strong,
+  .field,
+  .bottom,
+  .files {
+    display: flex;
+    align-items: center;
+  }
+  .cta {
+    gap: 12px;
+    justify-content: center;
+  }
+  .cta a {
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 99px;
+    padding: 13px 22px;
+    text-decoration: none;
+    background: #ffffffbf;
+    color: var(--accent);
+    box-shadow: 0 2px 6px #183f7414;
+  }
+  .cta a:first-child {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 6px 16px #2163e63b;
+  }
+  .cta a:hover {
+    transform: translateY(-2px);
+  }
+  .desk {
+    max-width: 1050px;
+    padding: 9px;
+    background: #ffffff5c;
+    border: 1px solid #fff9;
+    border-radius: 28px;
+    box-shadow: 0 22px 56px -18px #14477b55;
+  }
+  .window {
+    border-radius: 19px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 2px 7px #15376926;
+    font-size: 14px;
+  }
+  .toolbar {
+    padding: 14px 24px;
+    background: linear-gradient(#fbfdff, #f1f5fb);
+    gap: 24px;
+    border-bottom: 1px solid #d7dfed;
+  }
+  .traffic {
+    gap: 7px;
+  }
+  .traffic i {
+    background: #ff665e;
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+  }
+  .traffic i:nth-child(2) {
+    background: #ffbe43;
+  }
+  .traffic i:last-child {
+    background: #37c950;
+  }
+  strong {
+    gap: 8px;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .filters {
+    margin-left: auto;
+    background: #e4eaf3;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  button {
+    background: none;
+    border: 0;
+  }
+  .filters button {
+    font-size: 13px;
+    color: #425472;
+    border-radius: 7px;
+    padding: 5px 16px;
+  }
+  .filters [aria-pressed="true"] {
+    background: white;
+    box-shadow: 0 1px 4px #172f5826;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    min-height: 322px;
+  }
+  .browser {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 4% 20px;
+    justify-content: center;
+    gap: 20px;
+  }
+  .files {
+    justify-content: center;
+    gap: 3%;
+  }
+  .file {
+    width: 30%;
+    padding: 18px 0 12px;
+    border-radius: 15px;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+  }
+  .file:hover {
+    background: #f6f8fb;
+  }
+  .file[aria-pressed="true"] {
+    background: #eef5ff;
+    border-color: #bdd9ff;
+  }
+  .sheet {
+    width: 102px;
+    height: 128px;
+    border-radius: 8px;
+    display: block;
+    position: relative;
+    background: white;
+    box-shadow:
+      0 6px 12px #10295520,
+      0 1px 3px #1a42623b;
+    text-align: left;
+    margin-bottom: 8px;
+  }
+  .sheet:after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(45deg, #e0e6ee 45%, #fff 49%);
+    border-radius: 0 8px 0 6px;
+    box-shadow: -1px 2px 2px #0001;
+  }
+  .file[aria-pressed="true"] .sheet:after {
+    background: linear-gradient(45deg, #d1e2f9 45%, #eef5ff 49%);
+  }
+  .kind {
+    position: absolute;
+    left: -6px;
+    bottom: 10px;
+    color: white;
+    font: 700 12px/22px var(--face);
+    padding-inline: 8px;
+    background: #3873db;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px #172a4930;
+  }
+  .sheet1 .kind {
+    background: #e94b44;
+  }
+  .sheet2 .kind {
+    background: #0ea469;
+  }
+  .md,
+  .pdf {
+    display: block;
+    padding: 12px;
+    font: 8px/1.65 var(--mono);
+    color: #43536a;
+  }
+  .pdf {
+    font: 600 10px/1.8 var(--serif);
+    padding: 19px 10px;
+  }
+  .pdf svg {
+    display: block;
+    background: #faebca;
+    margin-bottom: 6px;
+  }
+  .pdf i {
+    display: block;
+    background: #d0d8e3;
+    height: 3px;
+    margin: 3px 0;
+  }
+  .csv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font: 8px/13px var(--mono);
+    margin: 14px 12px;
+    text-align: center;
+    background: #dfebe5;
+    gap: 1px;
+  }
+  .csv span {
+    background: white;
+  }
+  .csv span:nth-child(-n + 2) {
+    background: #ceeee0;
+  }
+  .name {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .tag {
+    padding: 1px 8px;
+    border-radius: 20px;
+    color: #116449;
+    background: #daf7ea;
+    font-size: 11px;
+  }
+  [data-status="Review"] .tag {
+    background: #fff1d6;
+    color: #935213;
+  }
+  .hint,
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 42px;
+    margin: auto 0 0;
+    text-wrap: balance;
+  }
+  aside {
+    border-left: 1px solid #e4eaf3;
+    background: #f9fbfe;
+    padding: 34px 9%;
+  }
+  small {
+    display: block;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 23px 0 8px;
+  }
+  .field {
+    border-bottom: 1px solid #e5ebf4;
+    padding: 12px 0;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+  b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  select {
+    background: #fff;
+    border: 1px solid #c8d3e4;
+    color: #204989;
+    border-radius: 6px;
+    font: inherit;
+    padding: 5px;
+    cursor: pointer;
+  }
+  code {
+    display: block;
+    color: #2157b0;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    margin-top: 24px;
+  }
+  .bottom {
+    justify-content: space-between;
+    border-top: 1px solid #e4eaf3;
+    padding: 10px 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .explain {
+    max-width: 1050px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8%;
+    padding-block: 100px;
+  }
+  h2 {
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.08;
+    letter-spacing: -0.05em;
+  }
+  h2:lang(zh-CN) {
+    line-height: 1.3;
+  }
+  .explain p {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .query {
+    padding: 22px 28px;
+    border-radius: 16px;
+    background: #edf4ff;
+  }
+  .query small {
+    margin: 0;
+    color: var(--accent);
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  [data-rows] :global(div) {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #cfddf4;
+    padding: 8px 0;
+  }
+  @media (max-width: 850px) {
+    .workspace,
+    .explain {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .explain {
+      gap: 24px;
+      padding-block: 60px;
+    }
+    aside {
+      padding: 14px 20px;
+      border-left: none;
+    }
+    .detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field {
+      padding: 0 0 6px;
+    }
+    .field:last-of-type {
+      gap: 5px;
+    }
+    small {
+      display: none;
+    }
+    code,
+    strong {
+      grid-column: 1/-1;
+      margin: 0;
+    }
+    .traffic {
+      display: none;
+    }
+    .toolbar {
+      padding: 12px;
+    }
+    .browser {
+      padding: 16px 2%;
+    }
+  }
+  @media (max-width: 580px) {
+    .intro {
+      padding-block: 30px 36px;
+    }
+    h1 {
+      font-size: 10.15vw;
+    }
+    h1:lang(zh-CN) {
+      font-size: 9.6vw;
+    }
+    .cta a {
+      font-size: 13px;
+      padding: 11px 12px;
+    }
+    .desk {
+      padding: 4px;
+      border-radius: 20px;
+    }
+    .window {
+      border-radius: 16px;
+    }
+    .toolbar {
+      gap: 6px;
+      padding: 10px;
+    }
+    .filters button {
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    .toolbar strong {
+      font-size: 14px;
+      gap: 4px;
+    }
+    .sheet {
+      zoom: 0.68;
+    }
+    .name {
+      font-size: 12px;
+    }
+    .file {
+      width: 32%;
+      padding: 12px 0 8px;
+    }
+    .files {
+      gap: 1%;
+    }
+    .hint {
+      font-size: 13px;
+      padding-inline: 6px;
+    }
+    .detail {
+      grid-template-columns: 1fr;
+    }
+    .bottom {
+      font-size: 10px;
+      padding: 9px;
+    }
+    .query {
+      padding: 20px;
+    }
+  }
 </style>

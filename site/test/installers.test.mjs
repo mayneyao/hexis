@@ -151,13 +151,9 @@ test("piped installer resolves the channel, verifies the download, installs hexi
     `hexis ${fixtureVersion}`,
   );
   if (!windows) assert.ok((await stat(f.installed)).mode & 0o111);
-  assert.deepEqual(
-    (await readdir(f.installDir)).sort(),
-    windows ? ["hexis.exe"] : ["hexis"],
-  );
+  assert.deepEqual((await readdir(f.installDir)).sort(), windows ? ["hexis.exe"] : ["hexis"]);
   assert.ok(f.requests.includes("/latest.txt"));
 });
-
 
 test("a checksum mismatch leaves an existing installation intact", async (t) => {
   const f = await fixture(t, { checksum: false });

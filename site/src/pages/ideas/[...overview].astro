@@ -1,54 +1,185 @@
 ---
 export function getStaticPaths() {
-  return process.env.HEXIS_CONCEPTS === '1' ? [{ params: {overview: undefined} }] : [];
+  return import.meta.env.HEXIS_CONCEPTS === "1" ? [{ params: { overview: undefined } }] : [];
 }
 const ideas = [
-  ['a','田野手册','用一份观鸟报告讲清楚 Frontmatter 和原生属性的区别。'],
-  ['b','文件桌面','选中文件，修改状态，看看待审核的列表如何变化。'],
-  ['c','交互终端','从 Markdown 笔记开始，分四步运行命令行示例。']
+  ["a", "田野手册", "用一份观鸟报告讲清楚 Frontmatter 和原生属性的区别。"],
+  ["b", "文件桌面", "选中文件，修改状态，看看待审核的列表如何变化。"],
+  ["c", "交互终端", "从 Markdown 笔记开始，分四步运行命令行示例。"],
 ];
 ---
+
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex"/>
-  <title>Hexis · 三个落地页方案</title>
-</head>
-<body>
-  <header><strong>Hexis</strong><span>落地页设计预览</span><button lang="en" aria-pressed="true">EN</button><button lang="zh" aria-pressed="false">中文</button></header>
-  <main>{ideas.map(([id,title,body])=><a href={id+'/en/'} data-design={id}>
-    <div><iframe inert tabindex="-1" title={title} src={id+'/en/'}></iframe></div>
-    <h2><small>{id.toUpperCase()}</small>{title}<span>↗</span></h2><p>{body}</p>
-  </a>)}</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Hexis · 三个落地页方案</title>
+  </head>
+  <body>
+    <header>
+      <strong>Hexis</strong>
+      <span>落地页设计预览</span>
+      <button lang="en" aria-pressed="true">
+        EN
+      </button>
+      <button lang="zh" aria-pressed="false">
+        中文
+      </button>
+    </header>
+    <main>
+      {ideas.map(([id, title, body]) => (
+        <a href={id + "/en/"} data-design={id}>
+          <div>
+            <iframe inert tabindex="-1" title={title} src={id + "/en/"}></iframe>
+          </div>
+          <h2>
+            <small>{id.toUpperCase()}</small>
+            {title}
+            <span>↗</span>
+          </h2>
+          <p>{body}</p>
+        </a>
+      ))}
+    </main>
+  </body>
 </html>
 <style>
-  *{box-sizing:border-box}body{margin:0;padding:3.6vw;background:#f2f2f3;color:#222;font-family:system-ui,sans-serif}
-  header, h2{display:flex;align-items:center;gap:12px}
-  header{font-size:14px;margin-bottom:3vw}strong{font-size:28px;letter-spacing:-1.3px}header span{color:#68686c;margin-right:auto}
-  button{color:#222;font:inherit;border:0;padding:8px 14px;border-radius:20px;cursor:pointer}
-  button[aria-pressed=true]{background:#242528;color:white}
-  main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw}
-  a{text-decoration:none;color:inherit;display:block}
-  a div{aspect-ratio:1.22;position:relative;overflow:hidden;border-radius:12px;box-shadow:0 1px 3px #0001,0 9px 30px #0000000b;transition:box-shadow .2s}
-  a:hover div{box-shadow:0 1px 4px #0002,0 14px 40px #0002}
-  iframe{position:absolute;display:block;pointer-events:none;width:1380px;height:1134px;border:none;transform-origin:top left}
-  h2{margin:22px 0 8px;font-weight:600;font-size:21px}small{font:14px monospace;border:1px solid #ccc;border-radius:6px;padding:4px 8px}
-  h2 span{margin-left:auto}p{margin:0;font-size:14px;line-height:1.7;color:#555}
-  @media(max-width:930px){body{max-width:650px;margin:auto;padding:20px}main{grid-template-columns:1fr;gap:40px}header{margin-bottom:22px;gap:7px;font-size:13px}strong{font-size:23px}button{padding:7px 10px}}
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 3.6vw;
+    background: #f2f2f3;
+    color: #222;
+    font-family: system-ui, sans-serif;
+  }
+  header,
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header {
+    font-size: 14px;
+    margin-bottom: 3vw;
+  }
+  strong {
+    font-size: 28px;
+    letter-spacing: -1.3px;
+  }
+  header span {
+    color: #68686c;
+    margin-right: auto;
+  }
+  button {
+    color: #222;
+    font: inherit;
+    border: 0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: #242528;
+    color: white;
+  }
+  main {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2vw;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  a div {
+    aspect-ratio: 1.22;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow:
+      0 1px 3px #0001,
+      0 9px 30px #0000000b;
+    transition: box-shadow 0.2s;
+  }
+  a:hover div {
+    box-shadow:
+      0 1px 4px #0002,
+      0 14px 40px #0002;
+  }
+  iframe {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    width: 1380px;
+    height: 1134px;
+    border: none;
+    transform-origin: top left;
+  }
+  h2 {
+    margin: 22px 0 8px;
+    font-weight: 600;
+    font-size: 21px;
+  }
+  small {
+    font: 14px monospace;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+  h2 span {
+    margin-left: auto;
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #555;
+  }
+  @media (max-width: 930px) {
+    body {
+      max-width: 650px;
+      margin: auto;
+      padding: 20px;
+    }
+    main {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    header {
+      margin-bottom: 22px;
+      gap: 7px;
+      font-size: 13px;
+    }
+    strong {
+      font-size: 23px;
+    }
+    button {
+      padding: 7px 10px;
+    }
+  }
 </style>
 <script>
-  const observer=new ResizeObserver(entries=>entries.forEach(entry=>{
-    entry.target.querySelector('iframe')!.style.transform='scale('+entry.contentRect.width/1380+')';
-  }));
-  document.querySelectorAll('a div').forEach(el=>observer.observe(el));
-  const langs=document.querySelectorAll('button');
-  langs.forEach(button=>button.onclick=()=>{
-    langs.forEach(other=>other.setAttribute('aria-pressed',String(button===other)));
-    document.querySelectorAll('a').forEach(a=>{
-      a.href=a.dataset.design+'/'+button.lang+'/';
-      a.querySelector('iframe')!.src=a.href;
-    });
-  });
+  const observer = new ResizeObserver((entries) =>
+    entries.forEach((entry) => {
+      entry.target.querySelector("iframe")!.style.transform =
+        "scale(" + entry.contentRect.width / 1380 + ")";
+    }),
+  );
+  document.querySelectorAll("a div").forEach((el) => observer.observe(el));
+  const langs = document.querySelectorAll("button");
+  langs.forEach(
+    (button) =>
+      (button.onclick = () => {
+        langs.forEach((other) => other.setAttribute("aria-pressed", String(button === other)));
+        document.querySelectorAll("a").forEach((a) => {
+          a.href = a.dataset.design + "/" + button.lang + "/";
+          a.querySelector("iframe")!.src = a.href;
+        });
+      }),
+  );
 </script>

@@ -1,94 +1,277 @@
 ---
-import { messages, type Locale } from '../data/i18n';
-import { reefFiles, reefQueries, reefSetup } from '../data/demo';
-interface Props { locale: Locale }
+import { messages, type Locale } from "../data/i18n";
+import { reefFiles, reefQueries, reefSetup } from "../data/demo";
+interface Props {
+  locale: Locale;
+}
 const { locale } = Astro.props;
 const { demo: t, copy } = messages[locale];
 const filters = [t.all, t.review];
-const queries = reefQueries.map(({condition}) =>
-  `SELECT id, project, status FROM files WHERE project = 'Reef'${condition} ORDER BY id`
+const queries = reefQueries.map(
+  ({ condition }) =>
+    `SELECT id, project, status FROM files WHERE project = 'Reef'${condition} ORDER BY id`,
 );
 ---
+
 <section id="demo" class="chapter container" data-product-demo aria-labelledby="demo-title">
   <div class="chapter-label">02 &nbsp; / &nbsp; {t.label}</div>
   <h2 id="demo-title">{t.title}</h2>
   <div class="sheet reef-panel">
     <div class="bar">
-      <strong aria-live="polite">Reef &nbsp; / &nbsp; <span data-total>{t.files(reefFiles.length)}</span></strong>
+      <strong aria-live="polite">
+        Reef &nbsp; / &nbsp; <span data-total>{t.files(reefFiles.length)}</span>
+      </strong>
       <div role="group" aria-label={t.filters} class="filters" hidden>
-        {filters.map((label, index) => <button type="button" data-count={t.files(reefQueries[index].count)} aria-pressed={index === 0 ? 'true' : 'false'}>{label}</button>)}
+        {filters.map((label, index) => (
+          <button
+            type="button"
+            data-count={t.files(reefQueries[index].count)}
+            aria-pressed={index === 0 ? "true" : "false"}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
     <table aria-label={t.filters}>
-      <thead><tr><th scope="col">id</th><th scope="col">project</th><th scope="col">status</th></tr></thead>
+      <thead>
+        <tr>
+          <th scope="col">id</th>
+          <th scope="col">project</th>
+          <th scope="col">status</th>
+        </tr>
+      </thead>
       <tbody>
-        {reefFiles.map(({id, status}) => <tr data-status={status}>
-          <th scope="row"><span class="badge" aria-hidden="true">{id.split('.')[1]}</span>{id}</th>
-          <td>Reef</td>
-          <td>{status}</td>
-        </tr>)}
+        {reefFiles.map(({ id, status }) => (
+          <tr data-status={status}>
+            <th scope="row">
+              <span class="badge" aria-hidden="true">
+                {id.split(".")[1]}
+              </span>
+              {id}
+            </th>
+            <td>Reef</td>
+            <td>{status}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
     <div class="query" aria-live="polite">
-      {reefQueries.map(({condition}, index) =>
-        <code data-view={index} hidden={index !== 0}><b>SELECT</b> id, project, status <b>FROM</b> files <b>WHERE</b> project = 'Reef'{condition} <b>ORDER BY</b> id</code>
-      )}
+      {reefQueries.map(({ condition }, index) => (
+        <code data-view={index} hidden={index !== 0}>
+          <b>SELECT</b> id, project, status <b>FROM</b> files <b>WHERE</b> project = 'Reef'
+          {condition} <b>ORDER BY</b> id
+        </code>
+      ))}
     </div>
   </div>
   <details>
     <summary>{t.run}</summary>
     <p>{t.help}</p>
-    <pre>{reefSetup.join('\n')}</pre>
-    {queries.map((query,index) => <div data-view={index} hidden={index !== 0} class="query-command">
-      <pre>{`hexis query . "${query}"`}</pre>
-      <button type="button" class="copy-button" data-copy={`hexis query . "${query}"`} aria-label={t.copy}>{copy.button}</button>
-    </div>)}
+    <pre>{reefSetup.join("\n")}</pre>
+    {queries.map((query, index) => (
+      <div data-view={index} hidden={index !== 0} class="query-command">
+        <pre>{`hexis query . "${query}"`}</pre>
+        <button
+          type="button"
+          class="copy-button"
+          data-copy={`hexis query . "${query}"`}
+          aria-label={t.copy}
+        >
+          {copy.button}
+        </button>
+      </div>
+    ))}
   </details>
 </section>
-<script>import '../scripts/product-demo';</script>
+<script>
+  import "../scripts/product-demo";
+</script>
 <style>
-  #demo { border:0; padding-top:clamp(34px,3.3vw,52px); }
-  .sheet { transform:rotate(-.8deg); margin:clamp(32px,4vw,52px) 3px 24px; overflow:hidden; }
-  .bar,.filters,.query-command { display:flex; align-items:center; }
-  .bar { background:var(--sand); padding:14px 24px; justify-content:space-between; font-size:18px; }
-  .filters { gap:4px; }
-  .filters button { background:none; border:0; border-radius:5px; min-height:44px; padding:6px 16px; }
-  .filters button:hover { background:#fffbe970; }
-  .filters button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
-  table { border-collapse:collapse; text-align:left; width:100%; font:17px/1.5 var(--mono); }
-  th,td { padding:15px 24px; border-top:1px solid var(--ink); font-weight:400; }
-  thead { font-size:14px; }
-  tr[data-status="Review"] td:last-child { color:#a33818; }
-  .badge { display:inline-block; background:#526580; margin-right:16px; width:36px; color:#fff; text-align:center; border-radius:4px; font:bold 11px/22px var(--sans); text-transform:uppercase; vertical-align:middle; }
-  tbody tr:nth-child(2) .badge { background:#b53c2f; }
-  tbody tr:nth-child(3) .badge { background:#187556; }
-  .query { padding:18px 24px; background:var(--foam); border-top:1px solid; font:15px/1.6 var(--mono); }
-  .query code { font-size:inherit; }
-  details { margin-top:36px; }
-  summary { font-weight:600; width:fit-content; margin:auto; cursor:pointer; padding:8px 0; }
-  summary:hover { text-decoration:underline; }
-  details p { margin:14px auto; font-size:16px; }
-  pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font-size:14px; line-height:1.8; }
-  details>pre { background:var(--surface); padding:18px; border:2px solid var(--ink); border-radius:8px 8px 0 0; }
-  .query-command { gap:18px; padding:10px 18px; border:2px solid var(--ink); border-top:none; border-radius:0 0 8px 8px; background:var(--foam); justify-content:space-between; }
-  @media(max-width:740px) {
-    .bar,table,.query,pre { font-size:13px; }
-    .bar { padding:6px 10px; }
-    .filters button { padding:5px 9px; }
-    td,th { padding:12px 10px; }
-    .badge { display:none; }
-    .query { padding:12px; }
-    .query-command { display:block; }
-    .query-command button { margin-top:8px; }
+  #demo {
+    border: 0;
+    padding-top: clamp(34px, 3.3vw, 52px);
   }
-  @media(max-width:505px) {
-    .sheet { transform:none; margin-inline:0 3px; }
-    .bar { flex-direction:column; align-items:stretch; padding:10px 12px; gap:8px; }
-    .filters button { flex:1; }
-    .filters { background:#fffbe955; border-radius:6px; }
-    .filters button { min-height:42px; }
-    summary { font-size:14px; }
-    thead,table,.query { font-size:clamp(11px,3.3vw,14px); }
-    td,th { padding-inline:7px; }
+  .sheet {
+    transform: rotate(-0.8deg);
+    margin: clamp(32px, 4vw, 52px) 3px 24px;
+    overflow: hidden;
+  }
+  .bar,
+  .filters,
+  .query-command {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    background: var(--sand);
+    padding: 14px 24px;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+  .filters {
+    gap: 4px;
+  }
+  .filters button {
+    background: none;
+    border: 0;
+    border-radius: 5px;
+    min-height: 44px;
+    padding: 6px 16px;
+  }
+  .filters button:hover {
+    background: #fffbe970;
+  }
+  .filters button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  table {
+    border-collapse: collapse;
+    text-align: left;
+    width: 100%;
+    font: 17px/1.5 var(--mono);
+  }
+  th,
+  td {
+    padding: 15px 24px;
+    border-top: 1px solid var(--ink);
+    font-weight: 400;
+  }
+  thead {
+    font-size: 14px;
+  }
+  tr[data-status="Review"] td:last-child {
+    color: #a33818;
+  }
+  .badge {
+    display: inline-block;
+    background: #526580;
+    margin-right: 16px;
+    width: 36px;
+    color: #fff;
+    text-align: center;
+    border-radius: 4px;
+    font: bold 11px/22px var(--sans);
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(2) .badge {
+    background: #b53c2f;
+  }
+  tbody tr:nth-child(3) .badge {
+    background: #187556;
+  }
+  .query {
+    padding: 18px 24px;
+    background: var(--foam);
+    border-top: 1px solid;
+    font: 15px/1.6 var(--mono);
+  }
+  .query code {
+    font-size: inherit;
+  }
+  details {
+    margin-top: 36px;
+  }
+  summary {
+    font-weight: 600;
+    width: fit-content;
+    margin: auto;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+  summary:hover {
+    text-decoration: underline;
+  }
+  details p {
+    margin: 14px auto;
+    font-size: 16px;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  details > pre {
+    background: var(--surface);
+    padding: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 8px 8px 0 0;
+  }
+  .query-command {
+    gap: 18px;
+    padding: 10px 18px;
+    border: 2px solid var(--ink);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    background: var(--foam);
+    justify-content: space-between;
+  }
+  @media (max-width: 740px) {
+    .bar,
+    table,
+    .query,
+    pre {
+      font-size: 13px;
+    }
+    .bar {
+      padding: 6px 10px;
+    }
+    .filters button {
+      padding: 5px 9px;
+    }
+    td,
+    th {
+      padding: 12px 10px;
+    }
+    .badge {
+      display: none;
+    }
+    .query {
+      padding: 12px;
+    }
+    .query-command {
+      display: block;
+    }
+    .query-command button {
+      margin-top: 8px;
+    }
+  }
+  @media (max-width: 505px) {
+    .sheet {
+      transform: none;
+      margin-inline: 0 3px;
+    }
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .filters button {
+      flex: 1;
+    }
+    .filters {
+      background: #fffbe955;
+      border-radius: 6px;
+    }
+    .filters button {
+      min-height: 42px;
+    }
+    summary {
+      font-size: 14px;
+    }
+    thead,
+    table,
+    .query {
+      font-size: clamp(11px, 3.3vw, 14px);
+    }
+    td,
+    th {
+      padding-inline: 7px;
+    }
   }
 </style>

@@ -7,14 +7,20 @@ export const files = [
 export const demoScenes = [
   {
     command: "ls",
-    output: files.map(file => file.name).sort().join("  "),
+    output: files
+      .map((file) => file.name)
+      .sort()
+      .join("  "),
   },
   {
     command: 'hexis schema set . "project TEXT, status TEXT" --json',
-    output: '{"fields":[{"name":"project","type":"TEXT"},{"name":"status","type":"TEXT"}],"version":1}',
+    output:
+      '{"fields":[{"name":"project","type":"TEXT"},{"name":"status","type":"TEXT"}],"version":1}',
   },
   {
-    command: files.map(file => `hexis set ${file.name} project=Atlas status=${file.status}`).join("\n"),
+    command: files
+      .map((file) => `hexis set ${file.name} project=Atlas status=${file.status}`)
+      .join("\n"),
     output: "",
   },
   {

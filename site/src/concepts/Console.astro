@@ -1,124 +1,498 @@
 ---
-import type { Locale } from '../data/i18n';
-import { demoScenes } from '../data/demo';
-interface Props { locale: Locale }
-const zh = Astro.props.locale === 'zh';
-const steps = zh ? [
-  ['读笔记','Markdown 有 Frontmatter。','笔记开头的项目、状态，可以用 Obsidian Bases 筛选。可同一文件夹里的 PDF 和 CSV 呢？'],
-  ['定义字段','把字段用到整个文件夹。','在新的 Atlas 文件夹中定义项目和状态。schema set 会替换已有定义，操作前先用 schema get 查看。'],
-  ['写入属性','属性跟着文件走。','把值写到每个文件的原生属性里。三种格式共用字段，原有 Frontmatter 和文件内容不会改变。'],
-  ['查找文件','找出所有待审核的文件。','直接查询文件夹。已完成的笔记被过滤掉，只剩 PDF 报告和 CSV 数据。']
-] : [
-  ['Read','Markdown has frontmatter.','A note starts with a project and a status. Obsidian Bases can filter notes by these fields. What about the PDF and CSV beside it?'],
-  ['Define','Give the folder two fields.','Start in a fresh Atlas folder. This command replaces existing field definitions, so check them first with schema get.'],
-  ['Write','Attach values to each file.','Hexis stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.'],
-  ['Query','Find everything up for review.','Query the folder with SQL. The finished note drops out, leaving the report and the data. No database import required.']
+import type { Locale } from "../data/i18n";
+import { demoScenes } from "../data/demo";
+interface Props {
+  locale: Locale;
+}
+const zh = Astro.props.locale === "zh";
+const steps = zh
+  ? [
+      [
+        "读笔记",
+        "Markdown 有 Frontmatter。",
+        "笔记开头的项目、状态，可以用 Obsidian Bases 筛选。可同一文件夹里的 PDF 和 CSV 呢？",
+      ],
+      [
+        "定义字段",
+        "把字段用到整个文件夹。",
+        "在新的 Atlas 文件夹中定义项目和状态。schema set 会替换已有定义，操作前先用 schema get 查看。",
+      ],
+      [
+        "写入属性",
+        "属性跟着文件走。",
+        "把值写到每个文件的原生属性里。三种格式共用字段，原有 Frontmatter 和文件内容不会改变。",
+      ],
+      [
+        "查找文件",
+        "找出所有待审核的文件。",
+        "直接查询文件夹。已完成的笔记被过滤掉，只剩 PDF 报告和 CSV 数据。",
+      ],
+    ]
+  : [
+      [
+        "Read",
+        "Markdown has frontmatter.",
+        "A note starts with a project and a status. Obsidian Bases can filter notes by these fields. What about the PDF and CSV beside it?",
+      ],
+      [
+        "Define",
+        "Give the folder two fields.",
+        "Start in a fresh Atlas folder. This command replaces existing field definitions, so check them first with schema get.",
+      ],
+      [
+        "Write",
+        "Attach values to each file.",
+        "Hexis stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.",
+      ],
+      [
+        "Query",
+        "Find everything up for review.",
+        "Query the folder with SQL. The finished note drops out, leaving the report and the data. No database import required.",
+      ],
+    ];
+const commands = [
+  { command: "cat notes.md", output: "---\nproject: Atlas\nstatus: Done\n---\n# Migration log" },
+  ...demoScenes.slice(1),
 ];
-const commands = [{command:'cat notes.md',output:'---\nproject: Atlas\nstatus: Done\n---\n# Migration log'},...demoScenes.slice(1)];
 ---
+
 <div class="wrap">
   <section class="headline">
     <div class="type">
-      <div class="label"><i></i> {zh?'本地运行 · 内置 SQLite':'Local CLI / SQLite inside'}</div>
-      <h1>{zh?'为每个文件':'Custom properties'}{' '}<span>{zh?'添加自定义属性。':'for every file.'}</span></h1>
-      <p>{zh?'用一套字段标记任意格式的文件，用 SQL 查询整个文件夹。':'Tag files of any format. Query the whole folder with SQL.'}</p>
-      <div class="actions"><a href="#install">{zh?'安装 Hexis':'Install Hexis'} ↓</a><a href="#run">{zh?'运行演示':'Run demo'} ↘</a></div>
+      <div class="label">
+        <i></i> {zh ? "本地运行 · 内置 SQLite" : "Local CLI / SQLite inside"}
+      </div>
+      <h1>
+        {zh ? "为每个文件" : "Custom properties"}{" "}
+        <span>{zh ? "添加自定义属性。" : "for every file."}</span>
+      </h1>
+      <p>
+        {zh
+          ? "用一套字段标记任意格式的文件，用 SQL 查询整个文件夹。"
+          : "Tag files of any format. Query the whole folder with SQL."}
+      </p>
+      <div class="actions">
+        <a href="#install">{zh ? "安装 Hexis" : "Install Hexis"} ↓</a>
+        <a href="#run">{zh ? "运行演示" : "Run demo"} ↘</a>
+      </div>
     </div>
     <svg class="plot" viewBox="0 0 460 370" aria-hidden="true">
       <defs>
-        <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle r="1" cx="2" cy="2" fill="#5f7155"/></pattern>
-        <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)"><path d="M1 0V5" stroke="#c4ff4a" opacity=".8" stroke-width="2"/></pattern>
+        <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle r="1" cx="2" cy="2" fill="#5f7155" />
+        </pattern>
+        <pattern
+          id="lines"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(36)"
+        >
+          <path d="M1 0V5" stroke="#c4ff4a" opacity=".8" stroke-width="2" />
+        </pattern>
       </defs>
-      <path fill="url(#dots)" d="M0 0H460V370H0Z"/>
-      <g fill="none" stroke="#9aa794"><path d="M0 6H12M6 0V12M448 6H460M454 0V12M0 364H12M6 358V370M448 364H460M454 358V370"/></g>
-      {[2,1,0].map(i=><g transform={`translate(0 ${i*71})`}>
-        <path d="M50 109L230 25 410 109V119L230 205 50 119Z" stroke="#c4ff4a" fill="#202d1b"/>
-        <path d="M50 109L230 25 410 109 230 195Z" stroke="#c4ff4a" fill={i===0?'#c4ff4a':'#151a13'}/>
-        <path d="M50 109L230 195V205L50 119Z" stroke="#c4ff4a" fill="url(#lines)"/>
-        <g transform="matrix(1 .47 -1 .47 230 25)" fill={i===0?'#111810':'#c4ff4a'}>
-          <text x="27" y="59" style="font:600 22px var(--mono)">notes.md</text>
-          <path d="M28 78H150V81H28ZM28 99H135V102H28ZM28 120H145V123H28ZM28 141H83V144H28Z"/>
+      <path fill="url(#dots)" d="M0 0H460V370H0Z" />
+      <g fill="none" stroke="#9aa794">
+        <path d="M0 6H12M6 0V12M448 6H460M454 0V12M0 364H12M6 358V370M448 364H460M454 358V370" />
+      </g>
+      {[2, 1, 0].map((i) => (
+        <g transform={`translate(0 ${i * 71})`}>
+          <path d="M50 109L230 25 410 109V119L230 205 50 119Z" stroke="#c4ff4a" fill="#202d1b" />
+          <path
+            d="M50 109L230 25 410 109 230 195Z"
+            stroke="#c4ff4a"
+            fill={i === 0 ? "#c4ff4a" : "#151a13"}
+          />
+          <path d="M50 109L230 195V205L50 119Z" stroke="#c4ff4a" fill="url(#lines)" />
+          <g transform="matrix(1 .47 -1 .47 230 25)" fill={i === 0 ? "#111810" : "#c4ff4a"}>
+            <text x="27" y="59" style="font: 600 22px var(--mono)">
+              notes.md
+            </text>
+            <path d="M28 78H150V81H28ZM28 99H135V102H28ZM28 120H145V123H28ZM28 141H83V144H28Z" />
+          </g>
+          {i !== 0 && (
+            <g transform="matrix(1 -.47 0 1 262 159)">
+              <text fill="#c4ff4a" style="font: 600 20px var(--mono)">
+                {i === 1 ? "report.pdf" : "counts.csv"}
+              </text>
+            </g>
+          )}
         </g>
-        {i!==0 && <g transform="matrix(1 -.47 0 1 262 159)">
-          <text fill="#c4ff4a" style="font:600 20px var(--mono)">{i===1?'report.pdf':'counts.csv'}</text>
-        </g>}
-      </g>)}
-      <path d="M230 205V267M230 277V338M50 119V261M410 119V261" fill="none" stroke="#c4ff4a" stroke-dasharray="3 5" opacity=".6"/>
+      ))}
+      <path
+        d="M230 205V267M230 277V338M50 119V261M410 119V261"
+        fill="none"
+        stroke="#c4ff4a"
+        stroke-dasharray="3 5"
+        opacity=".6"
+      />
     </svg>
   </section>
   <section id="run">
-    <header><span>01—04 &nbsp; / &nbsp; {zh?'交互演示':'Interactive walkthrough'}</span><span>~/Atlas</span></header>
+    <header>
+      <span>01—04 &nbsp; / &nbsp; {zh ? "交互演示" : "Interactive walkthrough"}</span>
+      <span>~/Atlas</span>
+    </header>
     <div class="lab">
       <div class="story">
-        <div class="stepper">{steps.map(([label],i)=><button data-stage={i} aria-pressed={String(i===0)}>0{i+1} {label}</button>)}</div>
-        <div aria-live="polite">{steps.map(([,title,body],i)=><div data-copy-stage={i} hidden={i!==0}><h2>{title}</h2><p>{body}</p></div>)}</div>
-        <button class="next" data-advance data-next={zh?'下一步':'Next step'} data-reset={zh?'重新开始':'Start over'}>{zh?'下一步':'Next step'} →</button>
+        <div class="stepper">
+          {steps.map(([label], i) => (
+            <button data-stage={i} aria-pressed={i === 0 ? "true" : "false"}>
+              0{i + 1} {label}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {steps.map(([, title, body], i) => (
+            <div data-copy-stage={i} hidden={i !== 0}>
+              <h2>{title}</h2>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+        <button
+          class="next"
+          data-advance
+          data-next={zh ? "下一步" : "Next step"}
+          data-reset={zh ? "重新开始" : "Start over"}
+        >
+          {zh ? "下一步" : "Next step"} →
+        </button>
       </div>
       <div class="terminal">
-        <div class="line"><span>▸ &nbsp; ATLAS</span><span>notes.md &nbsp; report.pdf &nbsp; counts.csv</span></div>
-        {commands.map((scene,i)=><div data-terminal-stage={i} hidden={i!==0}>
-          <pre><b>$</b> {scene.command}</pre>
-          {scene.output?<pre class="result">{scene.output}</pre>:<div class="result">{zh?'命令完成，没有输出。':'Commands completed without output.'}</div>}
-        </div>)}
+        <div class="line">
+          <span>▸ &nbsp; ATLAS</span>
+          <span>notes.md &nbsp; report.pdf &nbsp; counts.csv</span>
+        </div>
+        {commands.map((scene, i) => (
+          <div data-terminal-stage={i} hidden={i !== 0}>
+            <pre><b>$</b> {scene.command}</pre>
+            {scene.output ? (
+              <pre class="result">{scene.output}</pre>
+            ) : (
+              <div class="result">
+                {zh ? "命令完成，没有输出。" : "Commands completed without output."}
+              </div>
+            )}
+          </div>
+        ))}
         <span class="cursor">▋</span>
       </div>
     </div>
   </section>
   <section class="spec">
-    <div><b>01 / {zh?'原生存储':'Storage'}</b><p>{zh?'macOS 和 Linux 用扩展属性，Windows 用 NTFS 扩展属性。':'Extended attributes on macOS and Linux. NTFS extended attributes on Windows.'}</p></div>
-    <div><b>02 / {zh?'查询':'Queries'}</b><p>{zh?'文件是行，属性是列。内置 SQLite，可以直接用 SQL 筛选。':'Files become rows. Properties become columns. Filter them with the built-in SQLite engine.'}</p></div>
-    <div><b>03 / {zh?'可移植性':'Portability'}</b><p>{zh?'跨盘复制或归档前，先确认目标文件系统与工具会保留这些属性。':'Before copying or archiving, check that your tools and destination preserve native properties.'}</p></div>
+    <div>
+      <b>01 / {zh ? "原生存储" : "Storage"}</b>
+      <p>
+        {zh
+          ? "macOS 和 Linux 用扩展属性，Windows 用 NTFS 扩展属性。"
+          : "Extended attributes on macOS and Linux. NTFS extended attributes on Windows."}
+      </p>
+    </div>
+    <div>
+      <b>02 / {zh ? "查询" : "Queries"}</b>
+      <p>
+        {zh
+          ? "文件是行，属性是列。内置 SQLite，可以直接用 SQL 筛选。"
+          : "Files become rows. Properties become columns. Filter them with the built-in SQLite engine."}
+      </p>
+    </div>
+    <div>
+      <b>03 / {zh ? "可移植性" : "Portability"}</b>
+      <p>
+        {zh
+          ? "跨盘复制或归档前，先确认目标文件系统与工具会保留这些属性。"
+          : "Before copying or archiving, check that your tools and destination preserve native properties."}
+      </p>
+    </div>
   </section>
 </div>
 <script>
-  const controls = document.querySelectorAll<HTMLButtonElement>('[data-stage]');
-  const next = document.querySelector<HTMLButtonElement>('[data-advance]')!;
+  const controls = document.querySelectorAll<HTMLButtonElement>("[data-stage]");
+  const next = document.querySelector<HTMLButtonElement>("[data-advance]")!;
   let current = 0;
-  function stage(n:number) {
-    current=n;
-    controls.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(n===i)));
-    for(const key of ['copy-stage','terminal-stage']){
-      document.querySelectorAll<HTMLElement>('[data-'+key+']').forEach((el,i)=>el.hidden=n!==i);
+  function stage(n: number) {
+    current = n;
+    controls.forEach((btn, i) => btn.setAttribute("aria-pressed", String(n === i)));
+    for (const key of ["copy-stage", "terminal-stage"]) {
+      document
+        .querySelectorAll<HTMLElement>("[data-" + key + "]")
+        .forEach((el, i) => (el.hidden = n !== i));
     }
-    next.textContent=n===controls.length-1?next.dataset.reset+' ↺':next.dataset.next+' →';
+    next.textContent =
+      n === controls.length - 1 ? next.dataset.reset + " ↺" : next.dataset.next + " →";
   }
-  controls.forEach((btn,i)=>btn.onclick=()=>stage(i));
-  next.onclick=()=>stage((current+1)%controls.length);
+  controls.forEach((btn, i) => (btn.onclick = () => stage(i)));
+  next.onclick = () => stage((current + 1) % controls.length);
 </script>
 <style>
-  .headline{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;align-items:center;padding-block:clamp(42px,6vw,100px)}
-  .label,header,.line,.spec b{color:var(--accent);font:12px var(--mono);letter-spacing:.07em;text-transform:uppercase}
-  .label i{display:inline-block;background:var(--accent);width:8px;height:8px;margin-right:8px;box-shadow:0 0 14px #beff3f99}
-  h1,h2{font:700 clamp(50px,6.15vw,86px)/.99 var(--display);letter-spacing:-.047em;text-wrap:initial}
-  h1{margin-block:30px 24px}
-  h1:lang(zh-CN){line-height:1.14;letter-spacing:-.03em}
-  h1 span{display:block;color:var(--accent)}
-  p{font-size:16px;line-height:1.7;color:var(--muted)}
-  .plot{width:100%;display:block}
-  .actions,header,.line,.stepper{display:flex;align-items:center}
-  .actions{gap:14px;margin-top:34px}
-  .actions a,.next{background:var(--accent);color:var(--paper);padding:13px 20px;font:500 14px/1.4 var(--mono);text-decoration:none;border:1px solid var(--accent)}
-  .actions a+a{background:none;border-color:#617054;color:var(--ink)}
-  .actions a:hover,.next:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-  header,.line{justify-content:space-between;gap:8px}
-  header{border-block:1px solid var(--rule);padding:17px 0}
-  header span+span,.line span+span{color:var(--muted);text-transform:none;letter-spacing:0}
-  .lab{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:6%;padding-block:46px}
-  .stepper{gap:6px;flex-wrap:wrap}
-  .stepper button{background:none;border:1px solid var(--rule);color:var(--muted);padding:8px 11px;font-size:12px}
-  .stepper button:hover,.stepper [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#bbff3710}
-  h2{margin:26px 0 16px;font-size:clamp(32px,3.2vw,52px);letter-spacing:-.04em;line-height:1.12}
-  h2:lang(zh-CN){line-height:1.3}
-  .story{display:flex;flex-direction:column;align-items:start;min-height:334px}
-  .story p{margin-bottom:22px;font-size:14px;max-width:50ch}
-  .next{margin-top:auto;padding:10px 16px}
-  .terminal{background:#090b09;border:1px solid #46513e;padding:24px;font:15px/1.65 var(--mono);overflow-wrap:anywhere}
-  .line{font-size:11px;border-bottom:1px dashed var(--rule);padding-bottom:18px;margin-bottom:22px}
-  pre{margin:0;font:inherit;white-space:pre-wrap;tab-size:7}
-  b,.cursor{color:var(--accent)}
-  .result{color:#aebba8;margin:16px 0}
-  .spec{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding-block:48px;gap:6%}
-  .spec p{font:17px/1.6 var(--sans);margin-top:12px}
-  @media(max-width:820px){.headline,.lab,.spec{grid-template-columns:minmax(0,1fr);gap:26px}.plot{max-width:380px;margin:auto}.headline{padding-bottom:28px}h1{font-size:9.85vw}.type p{font-size:14px}.story{min-height:0}.story{display:contents}.stepper{grid-row:1}.story>div[aria-live]{grid-row:2}.story p{margin:0}.story h2{margin-top:0}.terminal{grid-row:3;min-height:310px}.next{grid-row:4;justify-self:start}.spec{padding-block:30px}}
-  @media(max-width:520px){.actions a{padding:12px 14px;font-size:13px}.line span:first-child{display:none}.line,header,.label{font-size:10px}.stepper button{padding:10px 6px;font-size:10px}.lab{padding-block:24px}.terminal{font-size:12px;padding:16px;min-height:265px}.actions{margin-top:22px}.plot{max-width:270px}h1{margin-block:19px}.type .label{letter-spacing:.05em}}
+  .headline {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    align-items: center;
+    padding-block: clamp(42px, 6vw, 100px);
+  }
+  .label,
+  header,
+  .line,
+  .spec b {
+    color: var(--accent);
+    font: 12px var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .label i {
+    display: inline-block;
+    background: var(--accent);
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    box-shadow: 0 0 14px #beff3f99;
+  }
+  h1,
+  h2 {
+    font: 700 clamp(50px, 6.15vw, 86px)/0.99 var(--display);
+    letter-spacing: -0.047em;
+    text-wrap: initial;
+  }
+  h1 {
+    margin-block: 30px 24px;
+  }
+  h1:lang(zh-CN) {
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+  }
+  h1 span {
+    display: block;
+    color: var(--accent);
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .plot {
+    width: 100%;
+    display: block;
+  }
+  .actions,
+  header,
+  .line,
+  .stepper {
+    display: flex;
+    align-items: center;
+  }
+  .actions {
+    gap: 14px;
+    margin-top: 34px;
+  }
+  .actions a,
+  .next {
+    background: var(--accent);
+    color: var(--paper);
+    padding: 13px 20px;
+    font: 500 14px/1.4 var(--mono);
+    text-decoration: none;
+    border: 1px solid var(--accent);
+  }
+  .actions a + a {
+    background: none;
+    border-color: #617054;
+    color: var(--ink);
+  }
+  .actions a:hover,
+  .next:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  header,
+  .line {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  header {
+    border-block: 1px solid var(--rule);
+    padding: 17px 0;
+  }
+  header span + span,
+  .line span + span {
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: 6%;
+    padding-block: 46px;
+  }
+  .stepper {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stepper button {
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .stepper button:hover,
+  .stepper [aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: #bbff3710;
+  }
+  h2 {
+    margin: 26px 0 16px;
+    font-size: clamp(32px, 3.2vw, 52px);
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+  }
+  h2:lang(zh-CN) {
+    line-height: 1.3;
+  }
+  .story {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    min-height: 334px;
+  }
+  .story p {
+    margin-bottom: 22px;
+    font-size: 14px;
+    max-width: 50ch;
+  }
+  .next {
+    margin-top: auto;
+    padding: 10px 16px;
+  }
+  .terminal {
+    background: #090b09;
+    border: 1px solid #46513e;
+    padding: 24px;
+    font: 15px/1.65 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .line {
+    font-size: 11px;
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+  pre {
+    margin: 0;
+    font: inherit;
+    white-space: pre-wrap;
+    tab-size: 7;
+  }
+  b,
+  .cursor {
+    color: var(--accent);
+  }
+  .result {
+    color: #aebba8;
+    margin: 16px 0;
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+    padding-block: 48px;
+    gap: 6%;
+  }
+  .spec p {
+    font: 17px/1.6 var(--sans);
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) {
+    .headline,
+    .lab,
+    .spec {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+    }
+    .plot {
+      max-width: 380px;
+      margin: auto;
+    }
+    .headline {
+      padding-bottom: 28px;
+    }
+    h1 {
+      font-size: 9.85vw;
+    }
+    .type p {
+      font-size: 14px;
+    }
+    .story {
+      min-height: 0;
+    }
+    .story {
+      display: contents;
+    }
+    .stepper {
+      grid-row: 1;
+    }
+    .story > div[aria-live] {
+      grid-row: 2;
+    }
+    .story p {
+      margin: 0;
+    }
+    .story h2 {
+      margin-top: 0;
+    }
+    .terminal {
+      grid-row: 3;
+      min-height: 310px;
+    }
+    .next {
+      grid-row: 4;
+      justify-self: start;
+    }
+    .spec {
+      padding-block: 30px;
+    }
+  }
+  @media (max-width: 520px) {
+    .actions a {
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .line span:first-child {
+      display: none;
+    }
+    .line,
+    header,
+    .label {
+      font-size: 10px;
+    }
+    .stepper button {
+      padding: 10px 6px;
+      font-size: 10px;
+    }
+    .lab {
+      padding-block: 24px;
+    }
+    .terminal {
+      font-size: 12px;
+      padding: 16px;
+      min-height: 265px;
+    }
+    .actions {
+      margin-top: 22px;
+    }
+    .plot {
+      max-width: 270px;
+    }
+    h1 {
+      margin-block: 19px;
+    }
+    .type .label {
+      letter-spacing: 0.05em;
+    }
+  }
 </style>

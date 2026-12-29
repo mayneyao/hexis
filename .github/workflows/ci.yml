@@ -99,6 +99,18 @@ jobs:
         working-directory: site
         run: pnpm install --frozen-lockfile
 
+      - name: Typecheck
+        working-directory: site
+        run: pnpm run typecheck
+
+      - name: Lint
+        working-directory: site
+        run: pnpm run lint
+
+      - name: Format check
+        working-directory: site
+        run: pnpm run format:check
+
       - name: Build
         working-directory: site
         run: pnpm build

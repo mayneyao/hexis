@@ -1,74 +1,166 @@
 ---
-import { messages, type Locale } from '../data/i18n';
-import { installCommand, windowsInstallCommand } from '../data/project';
-interface Props { locale: Locale; }
+import { messages, type Locale } from "../data/i18n";
+import { installCommand, windowsInstallCommand } from "../data/project";
+interface Props {
+  locale: Locale;
+}
 const { locale } = Astro.props;
 const t = messages[locale];
 const platforms = [
-  { id: 'unix', label: 'macOS / Linux', command: installCommand },
-  { id: 'windows', label: 'Windows', command: windowsInstallCommand },
+  { id: "unix", label: "macOS / Linux", command: installCommand },
+  { id: "windows", label: "Windows", command: windowsInstallCommand },
 ];
 ---
+
 <div class="installer" data-installer>
   <div class="platform-tabs" role="tablist" aria-label={t.install.platforms}>
-    {platforms.map((platform, index) => <button type="button" role="tab" id={`install-tab-${platform.id}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`install-panel-${platform.id}`} tabindex={index === 0 ? 0 : -1} data-install-platform={platform.id}>{platform.label}</button>)}
+    {platforms.map((platform, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`install-tab-${platform.id}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        aria-controls={`install-panel-${platform.id}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-install-platform={platform.id}
+      >
+        {platform.label}
+      </button>
+    ))}
   </div>
-  {platforms.map((platform, index) => <div role="tabpanel" id={`install-panel-${platform.id}`} aria-labelledby={`install-tab-${platform.id}`} data-install-panel={platform.id} hidden={index !== 0}>
-    <div class="install-command">
-      <pre tabindex="0" aria-label={t.install.commandLabel(platform.label)}><code>{platform.command}</code></pre>
-      <button type="button" class="copy-button" data-copy={platform.command} aria-label={t.install.copyLabel(platform.label)}>{t.copy.button}</button>
+  {platforms.map((platform, index) => (
+    <div
+      role="tabpanel"
+      id={`install-panel-${platform.id}`}
+      aria-labelledby={`install-tab-${platform.id}`}
+      data-install-panel={platform.id}
+      hidden={index !== 0}
+    >
+      <div class="install-command">
+        <pre
+          tabindex="0"
+          aria-label={t.install.commandLabel(platform.label)}
+        ><code>{platform.command}</code></pre>
+        <button
+          type="button"
+          class="copy-button"
+          data-copy={platform.command}
+          aria-label={t.install.copyLabel(platform.label)}
+        >
+          {t.copy.button}
+        </button>
+      </div>
     </div>
-  </div>)}
+  ))}
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-installer]').forEach((element) => {
-    const tabs = [...element.querySelectorAll<HTMLButtonElement>('[data-install-platform]')];
-    const panels = [...element.querySelectorAll<HTMLElement>('[data-install-panel]')];
+  document.querySelectorAll<HTMLElement>("[data-installer]").forEach((element) => {
+    const tabs = [...element.querySelectorAll<HTMLButtonElement>("[data-install-platform]")];
+    const panels = [...element.querySelectorAll<HTMLElement>("[data-install-panel]")];
     const activate = (platform: string, remember = false) => {
       if (!tabs.some((tab) => tab.dataset.installPlatform === platform)) return;
       tabs.forEach((tab) => {
         const selected = tab.dataset.installPlatform === platform;
-        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
-      panels.forEach((panel) => { panel.hidden = panel.dataset.installPanel !== platform; });
-      if (remember) { try { sessionStorage.setItem('hexis:install-platform', platform); } catch { /* Optional preference. */ } }
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.installPanel !== platform;
+      });
+      if (remember) {
+        try {
+          sessionStorage.setItem("hexis:install-platform", platform);
+        } catch {
+          /* Optional preference. */
+        }
+      }
     };
     const userAgent = navigator.userAgent;
-    let initial = /Windows/i.test(userAgent) ? 'windows' : 'unix';
+    let initial = /Windows/i.test(userAgent) ? "windows" : "unix";
     try {
-      const saved = sessionStorage.getItem('hexis:install-platform');
-      if (saved === 'windows') initial = 'windows';
-      else if (saved === 'unix' || saved === 'macos' || saved === 'linux') initial = 'unix';
-    } catch { /* Tabs work without storage. */ }
+      const saved = sessionStorage.getItem("hexis:install-platform");
+      if (saved === "windows") initial = "windows";
+      else if (saved === "unix" || saved === "macos" || saved === "linux") initial = "unix";
+    } catch {
+      /* Tabs work without storage. */
+    }
     activate(initial);
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab.dataset.installPlatform ?? '', true));
-      tab.addEventListener('keydown', (event) => {
+      tab.addEventListener("click", () => activate(tab.dataset.installPlatform ?? "", true));
+      tab.addEventListener("keydown", (event) => {
         let next: HTMLButtonElement | undefined;
-        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
-        if (event.key === 'ArrowLeft') next = tabs[(index + tabs.length - 1) % tabs.length];
-        if (event.key === 'Home') next = tabs[0];
-        if (event.key === 'End') next = tabs.at(-1);
+        if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        if (event.key === "ArrowLeft") next = tabs[(index + tabs.length - 1) % tabs.length];
+        if (event.key === "Home") next = tabs[0];
+        if (event.key === "End") next = tabs.at(-1);
         if (!next) return;
         event.preventDefault();
-        activate(next.dataset.installPlatform ?? '', true);
+        activate(next.dataset.installPlatform ?? "", true);
         next.focus();
       });
     });
   });
 </script>
 <style>
-  .installer { max-width:720px; margin:2rem auto 0; text-align:left; }
-  .platform-tabs { display:flex; gap:20px; }
-  .platform-tabs button { min-height:44px; padding:8px 0; border:0; background:transparent; color:var(--foam); font-size:15px; }
-  .platform-tabs button[aria-selected="true"] { color:var(--sand); text-decoration:underline; text-underline-offset:5px; }
-  .install-command { display:flex; align-items:center; gap:8px; padding:10px 16px; border-radius:5px; color:var(--ink); background:var(--surface); box-shadow:4px 4px var(--sand); }
-  .copy-button { border:2px solid var(--ink); border-radius:4px; background:var(--sand); font-size:14px; font-weight:600; }
-  pre { flex:1; min-width:0; margin:0; padding-block:10px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.8; }
-  code { font-size:inherit; }
-  @media(max-width:540px) {
-    .install-command { align-items:stretch; flex-direction:column; }
-    pre { font-size:13px; }
+  .installer {
+    max-width: 720px;
+    margin: 2rem auto 0;
+    text-align: left;
+  }
+  .platform-tabs {
+    display: flex;
+    gap: 20px;
+  }
+  .platform-tabs button {
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: var(--foam);
+    font-size: 15px;
+  }
+  .platform-tabs button[aria-selected="true"] {
+    color: var(--sand);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .install-command {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 5px;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: 4px 4px var(--sand);
+  }
+  .copy-button {
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: var(--sand);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  code {
+    font-size: inherit;
+  }
+  @media (max-width: 540px) {
+    .install-command {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    pre {
+      font-size: 13px;
+    }
   }
 </style>

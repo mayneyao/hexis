@@ -131,7 +131,11 @@ test("all SKILL.md files comply with the Agent Skills specification", async () =
       );
       const info = await lstat(resolved);
       assert.equal(info.isFile(), true, `Referenced path is not a regular file: ${target}`);
-      assert.equal(info.isSymbolicLink(), false, `Referenced path must not be a symlink: ${target}`);
+      assert.equal(
+        info.isSymbolicLink(),
+        false,
+        `Referenced path must not be a symlink: ${target}`,
+      );
     }
   }
 });
@@ -141,19 +145,12 @@ test("hexis skill and CLI reference cover all CLI subcommands", async () => {
   const subcommands = extractCliSubcommands(argsRs);
 
   const skillMd = await readFile(path.join(skillsRoot, "hexis/SKILL.md"), "utf8");
-  const cliRef = await readFile(
-    path.join(skillsRoot, "hexis/references/cli-reference.md"),
-    "utf8",
-  );
+  const cliRef = await readFile(path.join(skillsRoot, "hexis/references/cli-reference.md"), "utf8");
 
   for (const cmd of subcommands) {
     const pattern = new RegExp(`\\b${cmd}\\b`);
     assert.match(skillMd, pattern, `SKILL.md must document subcommand '${cmd}'`);
-    assert.match(
-      cliRef,
-      pattern,
-      `references/cli-reference.md must document subcommand '${cmd}'`,
-    );
+    assert.match(cliRef, pattern, `references/cli-reference.md must document subcommand '${cmd}'`);
   }
 });
 
@@ -164,10 +161,7 @@ test("README documents npx skills installation and links SKILL.md", async () => 
 });
 
 test("agent docs llms index has no conflict markers or duplicate docs (#11)", async () => {
-  const source = await readFile(
-    path.join(repoRoot, "site/src/data/agent-docs.ts"),
-    "utf8",
-  );
+  const source = await readFile(path.join(repoRoot, "site/src/data/agent-docs.ts"), "utf8");
   assert.doesNotMatch(
     source,
     /^<{7} |^={7}$|^>{7} /m,
