@@ -1,6 +1,6 @@
 # Extension Reference
 
-The `fs_meta` module is Hexis's (formerly xmeta) loadable SQLite virtual-table
+The `fs_meta` module is Hexis's loadable SQLite virtual-table
 extension. It exposes a directory tree as a table and stores custom properties
 in native OS metadata. The module name (`fs_meta`), C entrypoints, SQL function
 names, and default attribute namespaces (`space.eidos.meta`,

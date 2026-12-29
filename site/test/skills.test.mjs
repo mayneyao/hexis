@@ -175,7 +175,7 @@ test("agent docs llms index has no conflict markers or duplicate docs (#11)", as
   assert.ok(templateStart >= 0 && templateEnd > templateStart, "llmsIndex template not found");
   const llmsIndex = source.slice(templateStart, templateEnd);
 
-  assert.match(llmsIndex, /# Hexis \(formerly xmeta\)/);
+  assert.match(llmsIndex, /^`# Hexis\r?\n/);
   assert.match(llmsIndex, /Hexis reads, writes, and queries properties/);
   assert.match(llmsIndex, /attribute indexes/);
   assert.match(llmsIndex, /hexis --version/);

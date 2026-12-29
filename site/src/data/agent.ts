@@ -2,7 +2,7 @@ import type { Locale } from "./i18n";
 import { installCommand, siteOrigin, windowsInstallCommand } from "./project";
 
 export const agentPrompts: Record<Locale, string> = {
-  en: `Help me manage metadata on my local files with Hexis (hexis, formerly xmeta).
+  en: `Help me manage metadata on my local files with Hexis.
 
 First, ask which existing files or folder I want to work with, which properties and values to use, and whether I want to read or change them. Ask only for details I have not already provided.
 
@@ -16,7 +16,7 @@ Read ${siteOrigin}/llms.txt and follow the linked agent guide and CLI reference.
 3. Carry out the changes I requested, limited to those files and properties. KEY=VALUE stores a string; KEY:=JSON stores typed JSON. Prefer merge updates and --dry-run. Preserve unrelated properties and file contents. Use unset only for requested keys; clear and --replace remove other properties, so use them only when the task explicitly calls for that.
 4. For folder queries, use the built-in hexis query "<folder>" "<SELECT SQL>" --json. SQLite and fs_meta are bundled; no separate installation or .load step is required. Inspect hexis schema get "<folder>" first. If the task calls for new fields, use hexis schema set on that root folder; it stores field definitions in <namespace>.schema without rewriting file properties. Use --params with a JSON array for SQL values and --limit / --offset for pages. Queries are read-only; use the existing metadata commands to edit files. The separate SQLite extension is for application integration. Do not invent scan, serve, or web UI commands. Use Eidos Lite as the general-purpose GUI; its file metadata management feature requires a Spark license.
 5. Re-read the metadata after changes and report the paths, namespace, before/after values, hexis version, and any errors. CLI writes take effect immediately; SQL rollback does not undo them. Stop on unsupported filesystems or invalid metadata instead of silently replacing data.`,
-  zh: `请用 Hexis（hexis，原 xmeta）帮我管理本地文件的元数据。
+  zh: `请用 Hexis（hexis）帮我管理本地文件的元数据。
 
 先了解我要操作哪些已有文件或文件夹、涉及哪些属性和值，以及是读取还是修改。只询问我尚未提供的信息。
 

@@ -1,5 +1,5 @@
 {
-  "name": "xmeta-site",
+  "name": "hexis-distribution",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,6 @@
     "test": "node --test test/installers.test.mjs test/skills.test.mjs",
     "dev": "astro dev",
     "build": "astro build",
-    "deploy": "astro build && pnpm dlx wrangler@4.70.0 deploy",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",

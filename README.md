@@ -4,7 +4,7 @@
 
 **Custom properties for every file. Query your filesystem with SQL.**
 
-`hexis` (formerly `xmeta`, by Eidos) is a standalone CLI for reading, writing,
+`hexis` is a standalone CLI for reading, writing,
 and querying file metadata. SQLite and the `fs_meta` extension are bundled, so
 SQL queries require no separate installation or database file. The `fs_meta`
 extension can also be embedded in existing SQLite applications. Files and
@@ -34,13 +34,13 @@ folder schemas stay in native metadata (`space.eidos.meta` and
 Install on macOS or Linux:
 
 ```bash
-curl -fsSL https://xmeta.eidos.space/install.sh | sh
+curl -fsSL https://eidos.space/hexis/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://xmeta.eidos.space/install.ps1 | iex
+powershell -nop -c "irm https://eidos.space/hexis/install.ps1 | iex"
 ```
 
 For an existing film and TV folder (run these commands inside it):
@@ -238,11 +238,10 @@ npx skills add mayneyao/hexis -g
   exit codes.
 - [Agent skill](skills/hexis/SKILL.md): installable Agent Skills package for
   operating Hexis via AI agents.
-- [Agent guide](https://xmeta.eidos.space/docs/agent-guide.md) and
-  [llms.txt](https://xmeta.eidos.space/llms.txt): workflows and documentation discovery.
+- [Agent guide](https://eidos.space/hexis/docs/agent-guide.md) and
+  [llms.txt](https://eidos.space/hexis/llms.txt): workflows and documentation discovery.
 - [Release notes](RELEASE_NOTES.md): shipped changes and compatibility details.
-- [Landing page source](site/): Astro site with local development, deployment,
-  and cutover redirect notes.
+- [Hexis](https://eidos.space/hexis) and [distribution files](site/).
 
 ## Tests
 

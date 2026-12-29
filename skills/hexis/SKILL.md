@@ -25,8 +25,8 @@ hexis --help
 ```
 
 If `hexis` is missing, ask the user before installing or provide the official installer:
-- **macOS / Linux**: `curl -fsSL https://xmeta.eidos.space/install.sh | sh`
-- **Windows PowerShell**: `irm https://xmeta.eidos.space/install.ps1 | iex`
+- **macOS / Linux**: `curl -fsSL https://eidos.space/hexis/install.sh | sh`
+- **Windows PowerShell**: `powershell -nop -c "irm https://eidos.space/hexis/install.ps1 | iex"`
 - **From source**: `cargo install --path . --locked`
 
 ## 2. Quick command selection
