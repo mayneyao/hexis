@@ -1,10 +1,9 @@
 # Landing site
 
-Bilingual Astro site for **Hexis by Eidos** (formerly `xmeta`), hosted at
-`https://xmeta.eidos.space` ahead of the cutover to `https://eidos.space/hexis`.
-See [`cutover-redirects.md`](cutover-redirects.md) for the 301 redirect plan
-that preserves HTTP 200 on `/install.sh`, `/install.ps1`, `/cli/latest.txt`,
-`/llms.txt`, and `/docs/*.md`.
+Bilingual Astro site for **Hexis by Eidos** (formerly `xmeta`) at
+[`eidos.space/hexis`](https://eidos.space/hexis).
+The [old domain](cutover-redirects.md) redirects visitors and continues to serve
+installers, the CLI version channel, and agent documentation directly.
 
 The pixel coastline introduces the Reef sample project. The landing page uses
 a Rockwell-style display stack, IBM Plex Mono for commands, and a sea-green,
@@ -18,7 +17,8 @@ The repository README references the same `public/logo.svg` asset.
 
 ## Languages
 
-English lives at `/` and Simplified Chinese at `/zh/`. Both are rendered as static
+English lives at `/hexis` and Simplified Chinese at `/zh/hexis` (locally `/`
+and `/zh/`). Both are rendered as static
 HTML using the same landing page and the typed copy in `src/data/i18n.ts`.
 The language link works without JavaScript; with JavaScript it also preserves
 the current section anchor. Each page includes its own language, canonical URL,
@@ -47,12 +47,16 @@ pnpm test
 
 ```bash
 pnpm dlx wrangler@4.70.0 login
+pnpm run deploy:landing
+curl -fsSI https://eidos.space/hexis
+curl -fsSI https://eidos.space/zh/hexis
 pnpm run deploy
 ```
 
-Wrangler deploys only `dist/` as static assets to the `xmeta` Worker and binds
-`xmeta.eidos.space` as its custom domain. Cloudflare manages DNS and TLS for
-that binding. No application server or database is required.
+`deploy:landing` builds `dist-landing/` and publishes the two pages and their
+assets through `hexis-landing`. Check both pages before running `pnpm run deploy`,
+which publishes `dist/` and the redirects to the `xmeta` Worker at
+`xmeta.eidos.space`. The main Eidos site deploys independently.
 
 Build and verify before deploying. Publish the matching CLI release assets
 before changing the public installer channel so installation never points to

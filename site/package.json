@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/installers.test.mjs test/skills.test.mjs",
+    "test": "node --test test/installers.test.mjs test/skills.test.mjs test/landing.test.mjs",
     "dev": "astro dev",
     "build": "astro build",
+    "build:landing": "node scripts/build-landing.mjs",
     "deploy": "astro build && pnpm dlx wrangler@4.70.0 deploy",
+    "deploy:landing": "pnpm build:landing && pnpm dlx wrangler@4.70.0 deploy -c wrangler.landing.jsonc",
     "preview": "astro preview",
     "astro": "astro"
   },

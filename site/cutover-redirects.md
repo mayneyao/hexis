@@ -1,10 +1,8 @@
-# xmeta.eidos.space → eidos.space/hexis Cutover Redirect Plan
+# xmeta.eidos.space → eidos.space/hexis redirects
 
-When `https://eidos.space/hexis` (EN) and `https://eidos.space/zh/hexis` (ZH) go
-live on the main Eidos site, redirect human landing traffic from
-`xmeta.eidos.space` while keeping all machine-consumed installer, release
-channel, and agent documentation endpoints returning **HTTP 200** on
-`xmeta.eidos.space`.
+The `xmeta` Worker uses [public/_redirects](public/_redirects) to send visitors
+to the bilingual landing pages and preserve query strings. Keep installer,
+release channel, and agent documentation endpoints on `xmeta.eidos.space`.
 
 ## Endpoint Matrix
 
@@ -19,9 +17,9 @@ channel, and agent documentation endpoints returning **HTTP 200** on
 | `/llms-full.txt`            | `200`  | Served directly (no redirect) |
 | `/docs/*.md`                | `200`  | Served directly (no redirect) |
 
-## Cloudflare Redirect Rules (Recommended)
+## Alternative dashboard configuration
 
-In the Cloudflare Dashboard for `eidos.space` → **Rules → Redirect Rules**, add
+Only if replacing the asset rules with Dashboard rules, use
 two single-path static redirects scoped to `http.host eq "xmeta.eidos.space"`:
 
 1. **English landing redirect**
@@ -39,11 +37,9 @@ Because these rules match only `/` and `/zh`/`/zh/`, all script and doc paths
 (`/install.sh`, `/install.ps1`, `/cli/latest.txt`, `/llms.txt`, `/llms-full.txt`,
 `/docs/*.md`) continue to fall through to the static Worker assets with `200 OK`.
 
-## Alternative: Cloudflare Workers Assets `_redirects`
+## Deployed asset rules
 
-If managing redirects inside the static assets bundle instead of Dashboard
-Redirect Rules, copy the following lines to `site/public/_redirects` right
-before deploying the cutover build:
+The static build includes these rules from `site/public/_redirects`.
 
 ```text
 /    https://eidos.space/hexis     301

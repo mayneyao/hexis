@@ -1,9 +1,11 @@
 ---
-import { docs, version } from '../data/project';
-import { messages, type Locale } from '../data/i18n';
+import { docs, siteOrigin, version } from '../data/project';
+import { isLandingBase, messages, type Locale } from '../data/i18n';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const t = messages[locale];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const llmsHref = isLandingBase(base) ? `${siteOrigin}/llms.txt` : `${base}/llms.txt`;
 ---
 <footer>
   <div class="container footer">
@@ -12,7 +14,7 @@ const t = messages[locale];
     <nav aria-label={t.footer.label}>
       <a href={`${docs}/cli.md`}>{t.footer.cliDocs}</a>
       <a href={`${docs}/extension.md`}>{t.footer.extensionDocs}</a>
-      <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/llms.txt`}>llms.txt</a>
+      <a href={llmsHref}>llms.txt</a>
       <a href="#top" aria-label={t.footer.top}>↑</a>
     </nav>
   </div>

@@ -1,6 +1,11 @@
 export type Locale = "en" | "zh";
 
+export function isLandingBase(base = "/") {
+  return base.replace(/\/+$/, "") === "/hexis";
+}
+
 export function localePath(locale: Locale, base = "/") {
+  if (isLandingBase(base)) return locale === "zh" ? "/zh/hexis/" : "/hexis/";
   return `${base.replace(/\/$/, "")}/${locale === "zh" ? "zh/" : ""}`;
 }
 
