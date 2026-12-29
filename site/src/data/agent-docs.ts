@@ -5,11 +5,11 @@ import { installCommand, repository, siteOrigin, version, windowsInstallCommand 
 
 export const agentGuide = `# Hexis Agent Guide
 
-> Hexis (hexis ${version}, by Eidos) reads, writes, and queries properties on existing local files and directories. Its companion SQLite extension uses the fs_meta module. File properties and folder schemas stay in native xattr (macOS/Linux) or NTFS ADS (Windows) as the source of truth; SQL queries can use a rebuildable local attribute index cache.
+> Hexis (hexis ${version}, by Eidos) reads, writes, and queries properties on existing local files and directories. Its companion SQLite extension uses the fs_meta module. File properties and folder schemas stay in native xattr (macOS/Linux) or NTFS EA (Windows) as the source of truth; SQL queries can use a rebuildable local attribute index cache.
 
 ## Choose the right interface
 
-- Use hexis for metadata reads, edits, folder schema, index management, and read-only SQL queries. SQLite and the fs_meta extension are bundled; no external SQLite installation or .load step is needed. An xmeta compatibility symlink/shim is also installed for legacy scripts.
+- Use hexis for metadata reads, edits, folder schema, index management, and read-only SQL queries. SQLite and the fs_meta extension are bundled; no external SQLite installation or .load step is needed.
 - Use the separate fs_meta extension when integrating filesystem metadata into an existing SQLite application, including SQL updates. Ordinary CLI users can stay with hexis.
 - Use Eidos Lite as the general-purpose GUI. Its file metadata management feature requires a Spark license. There is no hexis scan, serve, or embedded Web UI command.
 - Install the portable [Agent Skill](${repository}/tree/main/skills/hexis) via \`npx skills add mayneyao/hexis\` to equip compatible coding agents with workflows and references.
@@ -36,13 +36,13 @@ Windows PowerShell:
 ${windowsInstallCommand}
 \`\`\`
 
-The installer checks SHA-256 and the binary's reported version before replacing the installation. It installs hexis (and an xmeta compatibility symlink/shim) to ~/.local/bin. Unix users may need to add that directory to PATH; the PowerShell installer adds it to user and current-session PATH. Re-run to update. Manual binaries, the separate extension, and SHA256SUMS are on [GitHub Releases](${repository}/releases/tag/v${version}).
+The installer checks SHA-256 and the binary's reported version before replacing the installation. It installs hexis to ~/.local/bin. Unix users may need to add that directory to PATH; the PowerShell installer adds it to user and current-session PATH. Re-run to update. Manual binaries, the separate extension, and SHA256SUMS are on [GitHub Releases](${repository}/releases/tag/v${version}).
 
 ## Work within the requested scope
 
 Establish the existing target paths, fields, values, and whether the task is read-only or a change. Ask for missing details rather than choosing unrelated files or properties. Only perform the requested operations.
 
-For each target, inspect properties first and retain the before values. The namespace can come from --namespace, HEXIS_NAMESPACE (fallback FS_META_NAMESPACE), an explicit --config file, the nearest trusted .hexis.json (fallback .xmeta.json), the user config (hexis/config.json, fallback xmeta/config.json), or the default space.eidos.meta. Project configuration is resolved from the target path, not just the agent's working directory. To inspect it with hexis --json config get, run that command in the target directory or a file's parent directory. Pass --namespace explicitly when the task specifies a namespace. Do not change project or user configuration incidentally.
+For each target, inspect properties first and retain the before values. The namespace can come from --namespace, HEXIS_NAMESPACE (fallback FS_META_NAMESPACE), an explicit --config file, the nearest trusted .hexis.json, the user config (hexis/config.json), or the default space.eidos.meta. Project configuration is resolved from the target path, not just the agent's working directory. To inspect it with hexis --json config get, run that command in the target directory or a file's parent directory. Pass --namespace explicitly when the task specifies a namespace. Do not change project or user configuration incidentally.
 
 The following examples assume note.md already exists and use the default namespace. Replace the example path, fields, and values with the user's targets. Quote paths and shell arguments; for generated or complex values, pass a JSON object to patch --from rather than interpolate untrusted text into shell syntax.
 
@@ -74,7 +74,7 @@ The schema is a separate <metadata-namespace>.schema attribute on the root direc
 hexis query "./notes" "SELECT id, rating FROM files WHERE rating >= ? ORDER BY rating DESC, id" --params '[4]' --limit 50 --offset 0 --json
 \`\`\`
 
-hexis query defaults to the current folder and, without SQL, lists file paths, sizes, and its custom columns. --json returns columns, rows as objects, limit, offset, and has_more. Use --params with a JSON array for bound SQL values, and --limit / --offset to page results. The default limit is 100, maximum 10000. Use stable ORDER BY on an unchanged folder; filesystem changes between invocations can move page boundaries. By default (--index auto), queries incrementally sync a rebuildable local attribute index cache (configured via HEXIS_INDEX_DIR / XMETA_INDEX_DIR); use hexis index sync/status/clear to manage it, --index cached to reuse the last sync, or --index none for a live scan. Equality lookups on id resolve a path directly in all modes.
+hexis query defaults to the current folder and, without SQL, lists file paths, sizes, and its custom columns. --json returns columns, rows as objects, limit, offset, and has_more. Use --params with a JSON array for bound SQL values, and --limit / --offset to page results. The default limit is 100, maximum 10000. Use stable ORDER BY on an unchanged folder; filesystem changes between invocations can move page boundaries. By default (--index auto), queries incrementally sync a rebuildable local attribute index cache (configured via HEXIS_INDEX_DIR); use hexis index sync/status/clear to manage it, --index cached to reuse the last sync, or --index none for a live scan. Equality lookups on id resolve a path directly in all modes.
 
 query accepts one read-only statement. SQL writes, ATTACH, PRAGMA, extension loading, and fs_meta_patch are blocked. Use hexis property commands for changes. Column names must be unique; use AS aliases. BLOB results are objects with a $blob hexadecimal string. SQL execution defaults to a 10000 ms progress-handler timeout; it cannot interrupt a native directory scan or filesystem call while it is running. Read the CLI reference for error codes and output details.
 
@@ -87,7 +87,7 @@ query accepts one read-only statement. SQL writes, ATTACH, PRAGMA, extension loa
 
 ## Storage and SQL boundaries
 
-Targets must already exist. Symbolic links and Windows reparse points are excluded; Unix writes to regular files with multiple hard links are rejected. Directory properties belong to the directory itself and are not inherited. JSON envelopes are limited to 1 MiB and may face smaller filesystem limits. Filesystem copies, archives, and sync tools may not preserve xattr/ADS; do not assume metadata survives a transfer without checking the destination.
+Targets must already exist. Symbolic links and Windows reparse points are excluded; Unix writes to regular files with multiple hard links are rejected. Directory properties belong to the directory itself and are not inherited. JSON envelopes are limited to 1 MiB and may face smaller filesystem limits. Filesystem copies, archives, and sync tools may not preserve xattr/EA; do not assume metadata survives a transfer without checking the destination.
 
 CLI and scalar-function writes take effect immediately and cannot be undone with a SQL transaction. Virtual-table metadata updates/clears support in-process SQL transaction/savepoint rollback, but do not provide crash atomicity or isolation from other writers. Serialize competing writers. The default SQL DELETE clears namespace metadata; on_delete='delete_file' opts into physical deletion, which cannot be rolled back. Keep the default unless physical deletion was requested.
 
@@ -108,9 +108,9 @@ export type AgentDocument = keyof typeof agentDocuments;
 
 export const llmsIndex = `# Hexis
 
-> Native file metadata for agents and people. Hexis reads, writes, and queries properties on existing files; its fs_meta extension exposes a folder as a writable SQLite virtual table. Properties and folder schemas live natively in xattr (macOS/Linux) or NTFS ADS (Windows) as the source of truth, with optional rebuildable local attribute indexes for fast SQL queries.
+> Native file metadata for agents and people. Hexis reads, writes, and queries properties on existing files; its fs_meta extension exposes a folder as a writable SQLite virtual table. Properties and folder schemas live natively in xattr (macOS/Linux) or NTFS EA (Windows) as the source of truth, with optional rebuildable local attribute indexes for fast SQL queries.
 
-This site documents release ${version}. Use hexis --version and --help to check the installed version (an xmeta compatibility alias is also installed). Hexis bundles SQLite and fs_meta: use hexis query for folder SQL, hexis schema for field declarations stored on the root folder, and hexis index for rebuildable local attribute index cache management. The separate extension is for SQLite application integration; Eidos Lite provides the general-purpose GUI; file metadata management there requires a Spark license. Respect target paths and namespaces, inspect before edits, and re-read after writes. query is read-only; CLI metadata writes are immediate, not SQL-transactional.
+This site documents release ${version}. Use hexis --version and --help to check the installed version. Hexis bundles SQLite and fs_meta: use hexis query for folder SQL, hexis schema for field declarations stored on the root folder, and hexis index for rebuildable local attribute index cache management. The separate extension is for SQLite application integration; Eidos Lite provides the general-purpose GUI; file metadata management there requires a Spark license. Respect target paths and namespaces, inspect before edits, and re-read after writes. query is read-only; CLI metadata writes are immediate, not SQL-transactional.
 
 ## Documentation
 

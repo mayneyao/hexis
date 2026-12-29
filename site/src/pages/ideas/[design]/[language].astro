@@ -8,7 +8,7 @@ import { repository, docs, version } from "../../../data/project";
 import type { Locale } from "../../../data/i18n";
 
 export function getStaticPaths() {
-  if (import.meta.env.XMETA_CONCEPTS !== "1") return [];
+  if (import.meta.env.HEXIS_CONCEPTS !== "1") return [];
   return ["a", "b", "c"].flatMap((design) =>
     ["en", "zh"].map((language) => ({ params: { design, language } })),
   );
@@ -33,7 +33,7 @@ const Variant = design === "a" ? FieldGuide : design === "b" ? Desktop : Console
           />
           <path d="M6 12h20l8 8H6v-8Z" fill="var(--accent)" />
         </svg>
-        xmeta
+        Hexis
       </a>
       <nav aria-label={zh ? "方案切换" : "Compare designs"}>
         {["a", "b", "c"].map((id) => (
@@ -56,7 +56,7 @@ const Variant = design === "a" ? FieldGuide : design === "b" ? Desktop : Console
       <Variant locale={locale} />
       <section class="setup wrap">
         <div>
-          <h2>{zh ? "安装 xmeta" : "Install xmeta"}</h2>
+          <h2>{zh ? "安装 Hexis" : "Install Hexis"}</h2>
           <p>
             {zh
               ? "内置 SQLite，可直接在终端查询文件。"
@@ -67,7 +67,7 @@ const Variant = design === "a" ? FieldGuide : design === "b" ? Desktop : Console
       </section>
     </main>
     <footer class="wrap">
-      <span>xmeta / v{version}</span>
+      <span>Hexis / v{version}</span>
       <a href={docs + "/cli.md"}>{zh ? "命令行文档" : "CLI docs"}</a>
       <a href={repository}>GitHub ↗</a>
       <a href="#top">{zh ? "回到顶部" : "Top"} ↑</a>

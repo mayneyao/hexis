@@ -54,10 +54,8 @@ The loading example above is for macOS/Linux. On Windows, use
 The attachment column `file` and its MIME columns `mimetype` / `mime_type` are
 `NULL` for directories.
 
-Metadata writes do not change the entry's real creation time. On Windows, writing
-an alternate data stream can update `mtime` and `_updated_at`, even when writing
-the same value or rolling back a metadata transaction. On macOS and Linux, xattr
-writes normally change inode status time instead of `mtime`. Metadata rollback
+Metadata writes do not change the entry's real creation time. On Windows,
+native EA writes preserve `mtime` and `_updated_at`. Unix xattr writes normally change inode status time. Metadata rollback
 restores attribute values, not filesystem timestamps.
 
 ### Custom columns
@@ -106,15 +104,14 @@ the current table's transaction journal after rebuilding its schema.
 | :---------- | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `root`      | _(Required)_                      | Absolute root, or a path relative to the owning database file (including attached databases). In-memory/temporary databases resolve relative roots against the working directory. |
 | `fields`    | Folder schema, otherwise empty    | Comma-separated custom columns (`col_name TYPE, ...`) or a JSON array of `{name,type,key}` objects. Explicit fields override the folder schema, including `fields=''`.            |
-| `namespace` | `"space.eidos.meta"`              | Attribute name used for xattr or ADS.                                                                                                                                             |
+| `namespace` | `"space.eidos.meta"`              | Attribute name used for xattr or EA.                                                                                                                                             |
 | `ignore`    | `node_modules,target,.git,.graft` | Additional comma-separated directory/file ignore names.                                                                                                                           |
 | `on_delete` | `"clear_meta"`                    | `"clear_meta"` clears this namespace's metadata on `DELETE`, retaining the file/directory and children. `"delete_file"` removes the physical file or an empty directory.          |
 | `index` | `auto` | Check for changes before indexed scans. Use `cached` to reuse the last sync, `none` for live scans, or an explicit new file path outside the tree for a dedicated index. |
 | `index_ttl` | `0` | Milliseconds to reuse a synchronized index before the next automatic check. |
 
 Index files belong to one root, namespace and set of ignore rules. The default
-location is the user's cache directory, configurable through `HEXIS_INDEX_DIR`
-(fallback: `XMETA_INDEX_DIR`). Exact path lookups always resolve the file directly.
+location is the user's cache directory, configurable through `HEXIS_INDEX_DIR`. Exact path lookups always resolve the file directly.
 
 Use `root='.'` to keep a file-backed index portable when its folder moves. SQL
 string arguments decode doubled quotes: `root='O''Brien'` addresses `O'Brien`.
@@ -169,7 +166,7 @@ Rules:
 - Unix scalar writes reject regular files with multiple hard links. A directory's
   normal link count does not prevent property writes.
 - Hosts must independently validate directory scope.
-- Operations use native xattr on macOS/Linux and ADS on Windows; no command-line
+- Operations use native xattr on macOS/Linux and EA on Windows; no command-line
   `attr` package is used.
 - Calls within one loaded extension are serialized. Scalar writes take effect
   immediately and are not rolled back by SQL transactions; writers in multiple
@@ -177,7 +174,7 @@ Rules:
 - Functions are direct-only and cannot run from triggers or views.
 
 The underlying filesystem must support writable extended attributes on macOS/Linux
-or named alternate data streams on Windows. NTFS supports ADS on files and
+or NTFS extended attributes on Windows. NTFS supports EA on files and
 directories; do not assume support on FAT/exFAT or network shares. Unsupported
 storage and permission failures are reported as errors. Directory properties
 belong to that directory and are not inherited by children.
@@ -201,7 +198,7 @@ these functions and directory support are available.
          ▼                           ▼
 ┌─────────────────┐         ┌─────────────────┐
 │   macOS / Linux │         │     Windows     │
-│   xattr::get/set│         │   NTFS ADS      │
+│   xattr::get/set│         │   NTFS EA      │
 └─────────────────┘         └─────────────────┘
 ```
 
@@ -216,14 +213,14 @@ these functions and directory support are available.
    normal sorter. No results are cached between queries.
    Non-UTF-8 databases retain SQLite sorting for encoding-correct BINARY order.
 2. **`UPDATE`** reads the existing JSON envelope, merges new values, and writes it
-   back to xattr/ADS. Setting a custom column to SQL `NULL` removes its key.
+   back to xattr/EA. Setting a custom column to SQL `NULL` removes its key.
 3. **`DELETE`** clears this namespace's metadata without affecting file contents or
    children, unless `on_delete='delete_file'` is configured.
 
 The filesystem remains the source of truth. The virtual table is a live view over
 it, not a copy.
 
-Filesystem copies, archives, and sync tools may drop xattr / ADS. Check that file
+Filesystem copies, archives, and sync tools may drop xattr / EA. Check that file
 properties and folder schemas survive transfers with the tools you use.
 
 ## Transactions and safety
@@ -231,7 +228,7 @@ properties and folder schemas survive transfers with the tools you use.
 Virtual-table metadata updates and clears participate in normal
 transaction/savepoint rollback. The extension retains exact pre-write envelopes in
 memory and restores them on rollback. This does not provide crash atomicity across
-SQLite and xattr/ADS or isolation from other filesystem writers. Opt-in physical
+SQLite and xattr/EA or isolation from other filesystem writers. Opt-in physical
 deletion is irreversible. `DROP TABLE` with pending metadata writes is rejected;
 commit or roll back those writes first. On Linux, unqualified namespaces use
 `user.`.

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 #[command(
     name = "hexis",
     version,
-    about = "Read, write, and query file metadata (native xattr / Windows ADS, bundled SQLite)",
+    about = "Read, write, and query file metadata (native xattr / Windows EA, bundled SQLite)",
     arg_required_else_help = true,
     subcommand_required = true,
     disable_help_subcommand = true
@@ -15,7 +15,7 @@ pub struct Cli {
     /// Override the attribute namespace.
     ///
     /// Defaults to HEXIS_NAMESPACE (or FS_META_NAMESPACE), the --config file,
-    /// the nearest .hexis.json (or .xmeta.json), the user config, or space.eidos.meta,
+    /// the nearest .hexis.json, the user config, or space.eidos.meta,
     /// in that order.
     #[arg(short = 'n', long, global = true, value_name = "NAMESPACE")]
     pub namespace: Option<String>,
@@ -52,6 +52,17 @@ pub enum Command {
     Query(QueryArgs),
     /// Manage the derived attribute index cache for a folder.
     Index(IndexArgs),
+    /// Migrate legacy Windows ADS metadata to native extended attributes.
+    Migrate(MigrateArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct MigrateArgs {
+    /// Existing file or directory (recursive).
+    pub path: PathBuf,
+    /// Preview changes without writing.
+    #[arg(long)]
+    pub dry_run: bool,
 }
 
 #[derive(Debug, Args)]
@@ -165,7 +176,7 @@ pub enum ConfigCommand {
     },
     /// Remove the configured namespace.
     Unset {
-        /// Update the project config (.hexis.json / .xmeta.json) instead of the user config.
+        /// Update the project config (.hexis.json) instead of the user config.
         #[arg(long)]
         project: bool,
     },

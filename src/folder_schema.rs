@@ -1,4 +1,4 @@
-//! Folder-local field declarations shared by the extension and xmeta.
+//! Folder-local field declarations shared by the extension and hexis.
 //! Each metadata namespace has a separate `<namespace>.schema` attribute.
 use crate::properties::{self, PropertyError};
 use crate::schema::{ColumnDef, VTabConfig};

@@ -42,7 +42,7 @@ const steps = zh
       [
         "Write",
         "Attach values to each file.",
-        "xmeta stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.",
+        "Hexis stores properties in the filesystem. The PDF, CSV, and Markdown all keep their original contents, including the frontmatter.",
       ],
       [
         "Query",
@@ -72,7 +72,7 @@ const commands = [
           : "Tag files of any format. Query the whole folder with SQL."}
       </p>
       <div class="actions">
-        <a href="#install">{zh ? "安装 xmeta" : "Install xmeta"} ↓</a>
+        <a href="#install">{zh ? "安装 Hexis" : "Install Hexis"} ↓</a>
         <a href="#run">{zh ? "运行演示" : "Run demo"} ↘</a>
       </div>
     </div>
@@ -185,8 +185,8 @@ const commands = [
       <b>01 / {zh ? "原生存储" : "Storage"}</b>
       <p>
         {zh
-          ? "macOS 和 Linux 用扩展属性，Windows 用 NTFS 备用数据流。"
-          : "Extended attributes on macOS and Linux. NTFS alternate data streams on Windows."}
+          ? "macOS 和 Linux 用扩展属性，Windows 用 NTFS 扩展属性。"
+          : "Extended attributes on macOS and Linux. NTFS extended attributes on Windows."}
       </p>
     </div>
     <div>

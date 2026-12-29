@@ -1,5 +1,5 @@
 export const repository = "https://github.com/mayneyao/hexis";
-export const version = "0.7.0";
+export const version = "0.8.0";
 export const siteOrigin = "https://eidos.space/hexis";
 export const productUrl = "https://eidos.space/hexis";
 export const docs = `${siteOrigin}/docs`;

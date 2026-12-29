@@ -1,18 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import {
-  chmod,
-  lstat,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  readlink,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -51,7 +40,6 @@ async function fixture(
     binaryPrefix = "hexis",
     reportedName = binaryPrefix,
     missingChecksum = false,
-    useLegacyEnv = false,
   } = {},
 ) {
   const root = await mkdtemp(path.join(tmpdir(), "hexis-installer-test-"));
@@ -106,31 +94,20 @@ async function fixture(
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const envPrefix = useLegacyEnv ? "XMETA" : "HEXIS";
   const env = {
     ...process.env,
-    PATH: `${bin}${path.delimiter}${process.env.PATH}`,
-    HEXIS_LATEST_URL: "",
-    HEXIS_DOWNLOAD_BASE: "",
-    HEXIS_INSTALL_DIR: "",
-    HEXIS_NO_MODIFY_PATH: "",
     HEXIS_VERSION: "",
-    XMETA_LATEST_URL: "",
-    XMETA_DOWNLOAD_BASE: "",
-    XMETA_INSTALL_DIR: "",
-    XMETA_NO_MODIFY_PATH: "",
-    XMETA_VERSION: "",
-    [`${envPrefix}_LATEST_URL`]: `${base}/latest.txt`,
-    [`${envPrefix}_DOWNLOAD_BASE`]: base,
-    [`${envPrefix}_INSTALL_DIR`]: installDir,
-    [`${envPrefix}_NO_MODIFY_PATH`]: "1",
+    PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+    HEXIS_LATEST_URL: `${base}/latest.txt`,
+    HEXIS_DOWNLOAD_BASE: base,
+    HEXIS_INSTALL_DIR: installDir,
+    HEXIS_NO_MODIFY_PATH: "1",
   };
   return {
     installDir,
     requests,
     payload,
     installed: path.join(installDir, windows ? "hexis.exe" : "hexis"),
-    compat: path.join(installDir, windows ? "xmeta.exe" : "xmeta"),
     run: (extraEnv = {}) =>
       windows
         ? command(
@@ -164,7 +141,7 @@ test("the installer channel and site match the released package version", async 
   );
 });
 
-test("piped installer resolves the channel, verifies the download, installs hexis, and creates xmeta compat", async (t) => {
+test("piped installer resolves the channel, verifies the download, installs hexis", async (t) => {
   const f = await fixture(t);
   const result = await f.run();
   assert.equal(result.code, 0, result.stdout + result.stderr);
@@ -173,36 +150,9 @@ test("piped installer resolves the channel, verifies the download, installs hexi
     (await command(f.installed, ["--version"], process.env)).stdout.trim(),
     `hexis ${fixtureVersion}`,
   );
-  if (windows) {
-    assert.deepEqual(await readFile(f.compat), f.payload);
-  } else {
-    assert.equal((await stat(f.installed)).mode & 0o111, 0o111);
-    assert.ok((await lstat(f.compat)).isSymbolicLink());
-    assert.equal(await readlink(f.compat), "hexis");
-  }
-  assert.deepEqual(
-    (await readdir(f.installDir)).sort(),
-    windows ? ["hexis.exe", "xmeta.exe"] : ["hexis", "xmeta"],
-  );
+  if (!windows) assert.ok((await stat(f.installed)).mode & 0o111);
+  assert.deepEqual((await readdir(f.installDir)).sort(), windows ? ["hexis.exe"] : ["hexis"]);
   assert.ok(f.requests.includes("/latest.txt"));
-});
-
-test("installer supports legacy XMETA_* env vars and legacy xmeta-* release assets", async (t) => {
-  const f = await fixture(t, {
-    binaryPrefix: "xmeta",
-    reportedName: "xmeta",
-    useLegacyEnv: true,
-  });
-  const result = await f.run();
-  assert.equal(result.code, 0, result.stdout + result.stderr);
-  assert.deepEqual(await readFile(f.installed), f.payload);
-  assert.equal(
-    (await command(f.installed, ["--version"], process.env)).stdout.trim(),
-    `xmeta ${fixtureVersion}`,
-  );
-  if (!windows) {
-    assert.equal(await readlink(f.compat), "hexis");
-  }
 });
 
 test("a checksum mismatch leaves an existing installation intact", async (t) => {

@@ -182,8 +182,6 @@ test("agent docs llms index has no conflict markers or duplicate docs (#11)", as
   assert.match(llmsIndex, /hexis query/);
   assert.match(llmsIndex, /hexis schema/);
   assert.match(llmsIndex, /hexis index/);
-  assert.doesNotMatch(llmsIndex, /xmeta reads and writes/);
-  assert.doesNotMatch(llmsIndex, /Exact xmeta commands/);
 
   const expectedLinks = [
     "/docs/agent-guide.md",

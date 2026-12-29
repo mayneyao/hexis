@@ -9,12 +9,12 @@ const actions = files.map((_, i) =>
   zh
     ? [
         "在 Markdown 笔记开头，Frontmatter 用几行文字记录项目和状态。Obsidian Bases 能按这些属性筛选笔记。试试旁边的 PDF。",
-        "一份 PDF 报告也能有相同的属性。xmeta 把值写进文件系统，报告里的图文一字不动。",
+        "一份 PDF 报告也能有相同的属性。Hexis 把值写进文件系统，报告里的图文一字不动。",
         "不用往 CSV 多加一列。给整个文件设置状态，再按状态一起筛选这三份资料。",
       ][i]
     : [
         "Markdown frontmatter gives your note a project and status. Obsidian Bases can filter notes by those fields. Now select the PDF.",
-        "Same project, different format. xmeta attaches properties to the PDF without changing a single page.",
+        "Same project, different format. Hexis attaches properties to the PDF without changing a single page.",
         "Give the whole CSV a status without adding a column. Filter by that status across all three files.",
       ][i],
 );
@@ -31,7 +31,7 @@ const actions = files.map((_, i) =>
       : "What if PDFs and CSVs had properties just like your Markdown notes?"}
   </p>
   <div class="cta">
-    <a href="#install">{zh ? "安装 xmeta" : "Install xmeta"} ↓</a>
+    <a href="#install">{zh ? "安装 Hexis" : "Install Hexis"} ↓</a>
     <a href="#atlas">{zh ? "试用示例文件" : "Explore sample files"}</a>
   </div>
 </section>
@@ -140,7 +140,7 @@ const actions = files.map((_, i) =>
               <option>Review</option>
             </select>
           </label>
-          <code data-command>xmeta set notes.md project=Atlas status=Done</code>
+          <code data-command>hexis set notes.md project=Atlas status=Done</code>
         </div>
       </aside>
     </div>
@@ -157,8 +157,8 @@ const actions = files.map((_, i) =>
     <h2>{zh ? "从笔记，到整个文件夹。" : "From one note to a whole folder."}</h2>
     <p>
       {zh
-        ? "xmeta 是命令行工具。它把属性保存在文件系统中，和 Markdown 里的 Frontmatter 各自独立。上方是一个模拟文件夹，可以试着改状态。"
-        : "xmeta is a CLI. It stores values in the filesystem, separately from Markdown frontmatter. Try changing a file’s status in the mock folder above."}
+        ? "Hexis 是命令行工具。它把属性保存在文件系统中，和 Markdown 里的 Frontmatter 各自独立。上方是一个模拟文件夹，可以试着改状态。"
+        : "Hexis is a CLI. It stores values in the filesystem, separately from Markdown frontmatter. Try changing a file’s status in the mock folder above."}
     </p>
   </div>
   <div class="query">
@@ -201,7 +201,7 @@ const actions = files.map((_, i) =>
     get(".hint").textContent = current.dataset.hint!;
     status.value = current.dataset.status!;
     get("[data-command]").textContent =
-      "xmeta set " + current.dataset.name + " project=Atlas status=" + status.value;
+      "hexis set " + current.dataset.name + " project=Atlas status=" + status.value;
     get("[data-query]").textContent =
       "SELECT id, status FROM files WHERE project = 'Atlas'" +
       (filter === "All" ? "" : " AND status = '" + filter + "'") +

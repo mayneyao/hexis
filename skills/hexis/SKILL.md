@@ -1,18 +1,18 @@
 ---
 name: hexis
-description: Read, write, query, and organize native file metadata (macOS/Linux xattr, Windows NTFS ADS) using the hexis CLI and its bundled SQLite engine. Use when the user wants to tag, rate, annotate, or inspect custom properties on local files or directories, define folder schemas, run SQL queries over files, manage hexis namespaces or attribute indexes, batch-update file metadata, or integrate the fs_meta SQLite extension.
-compatibility: Requires the hexis CLI on a filesystem with writable extended attributes (xattr on macOS/Linux) or NTFS alternate data streams (Windows).
+description: Read, write, query, and organize native file metadata (macOS/Linux xattr, Windows NTFS EA) using the hexis CLI and its bundled SQLite engine. Use when the user wants to tag, rate, annotate, or inspect custom properties on local files or directories, define folder schemas, run SQL queries over files, manage hexis namespaces or attribute indexes, batch-update file metadata, or integrate the fs_meta SQLite extension.
+compatibility: Requires the hexis CLI on a filesystem with writable extended attributes (xattr on macOS/Linux) or NTFS extended attributes (Windows).
 ---
 
 # Hexis
 
-`hexis` (formerly `xmeta`) manages custom file and directory metadata stored natively in extended attributes (`xattr` on macOS/Linux) or NTFS alternate data streams (ADS on Windows). SQLite and the `fs_meta` virtual-table extension are bundled inside `hexis`, so folder queries work without external `sqlite3` or database setup.
+`hexis` manages custom file and directory metadata stored natively in extended attributes (`xattr` on macOS/Linux) or NTFS extended attributes (EA on Windows). SQLite and the `fs_meta` virtual-table extension are bundled inside `hexis`, so folder queries work without external `sqlite3` or database setup.
 
 Key execution rules:
 - Folder schemas live in `<namespace>.schema` on the root directory (`space.eidos.meta.schema` by default); changing schemas never rewrites file properties.
 - `hexis query` is strictly read-only. Use `set`, `patch`, `unset`, or `clear` for edits.
 - CLI property writes take effect immediately and cannot be rolled back by SQL transactions.
-- Derived attribute indexes live in OS cache (or `HEXIS_INDEX_DIR` / `XMETA_INDEX_DIR`); native xattr/ADS remains the source of truth.
+- Derived attribute indexes live in OS cache (or `HEXIS_INDEX_DIR`); native xattr/EA remains the source of truth.
 - Never invent `hexis scan`, `hexis serve`, or web UI commands. Eidos Lite is a separate GUI sharing `space.eidos.meta` (its file metadata UI requires a Spark license).
 
 ## 1. Pre-flight check
@@ -57,11 +57,11 @@ Follow **Scope -> Namespace -> Read -> Preview -> Write -> Verify**:
    1. `-n` / `--namespace <NS>`
    2. `HEXIS_NAMESPACE` (fallback `FS_META_NAMESPACE`)
    3. `--config <FILE>`
-   4. Nearest `.hexis.json` (fallback `.xmeta.json`) walking up from the target `<path>` (or CWD for `hexis config`)
-   5. User config (`$XDG_CONFIG_HOME/hexis/config.json` / `%APPDATA%\hexis\config.json`, falling back to legacy `xmeta/config.json`)
+   4. Nearest `.hexis.json` walking up from the target `<path>` (or CWD for `hexis config`)
+   5. User config (`$XDG_CONFIG_HOME/hexis/config.json` / `%APPDATA%\hexis\config.json`)
    6. Default `space.eidos.meta`
 
-   **Pitfall**: `hexis --json config get` has no `<path>` argument and resolves `.hexis.json` / `.xmeta.json` from CWD, whereas `get`/`set`/`schema`/`query`/`index` resolve from `<path>`. Run `config get` inside the target directory (or file's parent directory). If the user requested a specific namespace, pass `-n "<NS>"` explicitly. Do not modify `.hexis.json` or user config unless requested.
+   **Pitfall**: `hexis --json config get` has no `<path>` argument and resolves `.hexis.json` from CWD, whereas `get`/`set`/`schema`/`query`/`index` resolve from `<path>`. Run `config get` inside the target directory (or file's parent directory). If the user requested a specific namespace, pass `-n "<NS>"` explicitly. Do not modify `.hexis.json` or user config unless requested.
 3. **Read before writing**: Inspect current values (`hexis --json get "<path>"`) and folder schema (`hexis --json schema get "<dir>"`) so you retain before-values and avoid clobbering existing fields.
 4. **Preview then write**: Run `--dry-run` on `set`/`patch`/`unset`, then write with `--print`.
 5. **Verify & report**: Re-read with `hexis --json get "<path>"` (or a verification `query`) and report exact path(s), resolved namespace, before/after values, `hexis --version`, and any failures. Target file contents must remain untouched.
@@ -151,7 +151,7 @@ hexis --json index sync "./notes"
 hexis --json query "./notes" "SELECT id, rating FROM files WHERE status = ? ORDER BY rating DESC" --params '["Active"]' --index cached
 ```
 
-- Use `--index none` to bypass the disk cache completely, `hexis --json index status "<dir>"` to inspect cache path/entries, and `hexis --json index clear "<dir>"` to remove it. Use `HEXIS_INDEX_DIR` (fallback `XMETA_INDEX_DIR`) to relocate cache storage.
+- Use `--index none` to bypass the disk cache completely, `hexis --json index status "<dir>"` to inspect cache path/entries, and `hexis --json index clear "<dir>"` to remove it. Use `HEXIS_INDEX_DIR` to relocate cache storage.
 
 ## 5. Safety guardrails & exit codes
 
@@ -168,10 +168,14 @@ hexis --json query "./notes" "SELECT id, rating FROM files WHERE status = ? ORDE
 | `2` | `usage` | Invalid CLI flags or combination |
 | `3` | `not_found` | Missing target path, key (in `get` / `unset --strict`), or `--config` file |
 | `4` | `invalid` | Invalid data, SQL query, target (symlink/hardlink), namespace, or config |
-| `5` | `unsupported` | Filesystem does not support xattr / ADS |
+| `5` | `unsupported` | Filesystem does not support xattr / EA |
 | `6` | `conflict` | Same key passed to `--set` and `--remove` in `patch` |
 
 ## References
 
 - Load [references/cli-reference.md](references/cli-reference.md) for all subcommand flags, exact JSON stdout/stderr schemas, config paths, and size/character limits.
 - Load [references/sql-and-extension.md](references/sql-and-extension.md) for the `files` system column schema, SQL recipes, and loading/using the `fs_meta` SQLite extension (including transactional SQL `UPDATE`/`DELETE` and scalar functions).
+
+## Windows metadata migration
+
+Hexis uses NTFS extended attributes (EA). Older alternate data streams (ADS) remain readable. Before editing a legacy namespace, back up the folder with an ADS-aware tool and preview the changes with `hexis migrate PATH --dry-run`. Run `hexis migrate PATH` only after reviewing the plan. Migration verifies the EA bytes before removing each stream. Conflicting copies are preserved. The EA space budget is about 64 KiB per file, shared across attributes.

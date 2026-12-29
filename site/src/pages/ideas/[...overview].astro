@@ -1,6 +1,6 @@
 ---
 export function getStaticPaths() {
-  return import.meta.env.XMETA_CONCEPTS === "1" ? [{ params: { overview: undefined } }] : [];
+  return import.meta.env.HEXIS_CONCEPTS === "1" ? [{ params: { overview: undefined } }] : [];
 }
 const ideas = [
   ["a", "田野手册", "用一份观鸟报告讲清楚 Frontmatter 和原生属性的区别。"],
@@ -15,11 +15,11 @@ const ideas = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>xmeta · 三个落地页方案</title>
+    <title>Hexis · 三个落地页方案</title>
   </head>
   <body>
     <header>
-      <strong>xmeta</strong>
+      <strong>Hexis</strong>
       <span>落地页设计预览</span>
       <button lang="en" aria-pressed="true">
         EN

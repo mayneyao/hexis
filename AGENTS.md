@@ -4,7 +4,7 @@ Guidance for contributors and coding agents working in this repository.
 
 ## Repository layout
 
-- Repository root: Rust crate `xmeta` (`Cargo.toml`), producing the `hexis` (and legacy `xmeta`) CLI binaries and the loadable `fs_meta` SQLite extension.
+- Repository root: Rust crate `hexis` (`Cargo.toml`), producing the `hexis` CLI binary and the loadable `fs_meta` SQLite extension.
 - `site/`: Isolated Astro landing site (`site/package.json`, `pnpm@11.28.5`). Keep Node/pnpm dependencies isolated inside `site/`; do not add a root `package.json`.
 - `site/test/`: Node test suites for the CLI installers and Agent Skill.
 - `.githooks/pre-commit`: Opt-in POSIX pre-commit hook scoped to staged Rust and `site/` changes.
