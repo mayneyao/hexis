@@ -289,8 +289,7 @@ fn hexis(cwd: &Path) -> Command {
         .env("APPDATA", cwd.join(".test-config"))
         .env_remove("HEXIS_NAMESPACE")
         .env_remove("FS_META_NAMESPACE")
-        .env_remove("HEXIS_INDEX_DIR")
-        .env_remove("XMETA_INDEX_DIR");
+        .env_remove("HEXIS_INDEX_DIR");
     command
 }
 
@@ -1324,7 +1323,7 @@ fn index_sync_status_clear_and_write_through() {
             .env("HOME", cwd.join(".test-home"))
             .env("XDG_CONFIG_HOME", cwd.join(".test-config"))
             .env("APPDATA", cwd.join(".test-config"))
-            .env("XMETA_INDEX_DIR", &cache_dir)
+            .env("HEXIS_INDEX_DIR", &cache_dir)
             .env_remove("FS_META_NAMESPACE")
             .args(args)
             .output()
@@ -1424,7 +1423,7 @@ fn hexis_storage_schema_and_json_output() {
 
     // Write schema and properties using `hexis` into default space.eidos.meta
     let set_schema = hexis(&space)
-        .env("XMETA_INDEX_DIR", &cache_dir)
+        .env("HEXIS_INDEX_DIR", &cache_dir)
         .args(["schema", "set", ".", "project TEXT, rating INTEGER"])
         .output()
         .unwrap();
@@ -1432,14 +1431,14 @@ fn hexis_storage_schema_and_json_output() {
     assert!(set_schema.stderr.is_empty());
 
     let set_props = hexis(&space)
-        .env("XMETA_INDEX_DIR", &cache_dir)
+        .env("HEXIS_INDEX_DIR", &cache_dir)
         .args(["set", "notes.md", "project=Reef", "rating:=5"])
         .output()
         .unwrap();
     assert_ok(&set_props);
 
     let set_pdf = hexis(&space)
-        .env("XMETA_INDEX_DIR", &cache_dir)
+        .env("HEXIS_INDEX_DIR", &cache_dir)
         .args(["set", "report.pdf", "project=Reef", "rating:=4"])
         .output()
         .unwrap();
@@ -1561,25 +1560,10 @@ fn hexis_config_and_env_dual_read_precedence() {
         "space.eidos.new_env\n"
     );
 
-    // 4. Index dir precedence: HEXIS_INDEX_DIR > XMETA_INDEX_DIR
-    let legacy_idx = cwd.join("legacy-idx");
+    // 4. Respect the explicit index directory.
     let new_idx = cwd.join("new-idx");
-    fs::create_dir_all(&legacy_idx).unwrap();
     fs::create_dir_all(&new_idx).unwrap();
-
-    let st_legacy = hexis(cwd)
-        .env("XMETA_INDEX_DIR", &legacy_idx)
-        .args(["--json", "index", "status", "."])
-        .output()
-        .unwrap();
-    assert_ok(&st_legacy);
-    assert!(stdout_json(&st_legacy)["db_path"]
-        .as_str()
-        .unwrap()
-        .contains("legacy-idx"));
-
     let st_new = hexis(cwd)
-        .env("XMETA_INDEX_DIR", &legacy_idx)
         .env("HEXIS_INDEX_DIR", &new_idx)
         .args(["--json", "index", "status", "."])
         .output()

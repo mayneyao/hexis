@@ -105,12 +105,10 @@ pub fn custom_column_sql_name(storage_key: &str) -> String {
 }
 
 pub fn default_cache_dir() -> Option<PathBuf> {
-    for key in ["HEXIS_INDEX_DIR", "XMETA_INDEX_DIR"] {
-        if let Ok(explicit) = std::env::var(key) {
-            let trimmed = explicit.trim();
-            if !trimmed.is_empty() {
-                return Some(PathBuf::from(trimmed));
-            }
+    if let Ok(explicit) = std::env::var("HEXIS_INDEX_DIR") {
+        let trimmed = explicit.trim();
+        if !trimmed.is_empty() {
+            return Some(PathBuf::from(trimmed));
         }
     }
     #[cfg(target_os = "macos")]

@@ -54,7 +54,7 @@ The loading example above is for macOS/Linux. On Windows, use
 The attachment column `file` and its MIME columns `mimetype` / `mime_type` are
 `NULL` for directories.
 
-Metadata writes do not change the entry's real creation time. On Windows, writing
+Metadata writes do not change the entry's real creation time. On Windows,
 native EA writes preserve `mtime` and `_updated_at`. Unix xattr writes normally change inode status time. Metadata rollback
 restores attribute values, not filesystem timestamps.
 
