@@ -105,28 +105,30 @@ pub fn custom_column_sql_name(storage_key: &str) -> String {
 }
 
 pub fn default_cache_dir() -> Option<PathBuf> {
-    if let Ok(explicit) = std::env::var("XMETA_INDEX_DIR") {
-        let trimmed = explicit.trim();
-        if !trimmed.is_empty() {
-            return Some(PathBuf::from(trimmed));
+    for key in ["HEXIS_INDEX_DIR", "XMETA_INDEX_DIR"] {
+        if let Ok(explicit) = std::env::var(key) {
+            let trimmed = explicit.trim();
+            if !trimmed.is_empty() {
+                return Some(PathBuf::from(trimmed));
+            }
         }
     }
     #[cfg(target_os = "macos")]
     {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Caches/xmeta"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Caches/hexis"))
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         if let Some(xdg) = std::env::var_os("XDG_CACHE_HOME") {
             if !xdg.is_empty() {
-                return Some(PathBuf::from(xdg).join("xmeta"));
+                return Some(PathBuf::from(xdg).join("hexis"));
             }
         }
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache/xmeta"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache/hexis"))
     }
     #[cfg(windows)]
     {
-        std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("xmeta").join("cache"))
+        std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("hexis").join("cache"))
     }
     #[cfg(not(any(unix, windows)))]
     {

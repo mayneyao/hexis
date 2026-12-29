@@ -1,5 +1,5 @@
-use crate::args::{SchemaArgs, SchemaCommand};
-use crate::{commands, error::CliError, output};
+use super::args::{SchemaArgs, SchemaCommand};
+use super::{commands, error::CliError, output};
 use fs_meta::folder_schema::{self, FolderSchema};
 use serde_json::Value;
 

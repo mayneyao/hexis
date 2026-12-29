@@ -1,30 +1,30 @@
 ---
-name: xmeta
-description: Read, write, query, and organize native file metadata (macOS/Linux xattr, Windows NTFS ADS) using the xmeta CLI and its bundled SQLite engine. Use when the user wants to tag, rate, annotate, or inspect custom properties on local files or directories, define folder schemas, run SQL queries over files, manage xmeta namespaces or attribute indexes, batch-update file metadata, or integrate the fs_meta SQLite extension.
-compatibility: Requires the xmeta CLI on a filesystem with writable extended attributes (xattr on macOS/Linux) or NTFS alternate data streams (Windows).
+name: hexis
+description: Read, write, query, and organize native file metadata (macOS/Linux xattr, Windows NTFS ADS) using the hexis CLI and its bundled SQLite engine. Use when the user wants to tag, rate, annotate, or inspect custom properties on local files or directories, define folder schemas, run SQL queries over files, manage hexis namespaces or attribute indexes, batch-update file metadata, or integrate the fs_meta SQLite extension.
+compatibility: Requires the hexis CLI on a filesystem with writable extended attributes (xattr on macOS/Linux) or NTFS alternate data streams (Windows).
 ---
 
-# xmeta
+# Hexis
 
-`xmeta` manages custom file and directory metadata stored natively in extended attributes (`xattr` on macOS/Linux) or NTFS alternate data streams (ADS on Windows). SQLite and the `fs_meta` virtual-table extension are bundled inside `xmeta`, so folder queries work without external `sqlite3` or database setup.
+`hexis` (formerly `xmeta`) manages custom file and directory metadata stored natively in extended attributes (`xattr` on macOS/Linux) or NTFS alternate data streams (ADS on Windows). SQLite and the `fs_meta` virtual-table extension are bundled inside `hexis`, so folder queries work without external `sqlite3` or database setup.
 
 Key execution rules:
 - Folder schemas live in `<namespace>.schema` on the root directory (`space.eidos.meta.schema` by default); changing schemas never rewrites file properties.
-- `xmeta query` is strictly read-only. Use `set`, `patch`, `unset`, or `clear` for edits.
+- `hexis query` is strictly read-only. Use `set`, `patch`, `unset`, or `clear` for edits.
 - CLI property writes take effect immediately and cannot be rolled back by SQL transactions.
-- Derived attribute indexes live in OS cache (or `XMETA_INDEX_DIR`); native xattr/ADS remains the source of truth.
-- Never invent `xmeta scan`, `xmeta serve`, or web UI commands. Eidos Lite is a separate GUI sharing `space.eidos.meta` (its file metadata UI requires a Spark license).
+- Derived attribute indexes live in OS cache (or `HEXIS_INDEX_DIR` / `XMETA_INDEX_DIR`); native xattr/ADS remains the source of truth.
+- Never invent `hexis scan`, `hexis serve`, or web UI commands. Eidos Lite is a separate GUI sharing `space.eidos.meta` (its file metadata UI requires a Spark license).
 
 ## 1. Pre-flight check
 
-Verify `xmeta` is installed before running commands (note: `xmeta help` is disabled; use `--help` or `xmeta <command> --help`):
+Verify `hexis` is installed before running commands (note: `hexis help` is disabled; use `--help` or `hexis <command> --help`):
 
 ```sh
-xmeta --version
-xmeta --help
+hexis --version
+hexis --help
 ```
 
-If `xmeta` is missing, ask the user before installing or provide the official installer:
+If `hexis` is missing, ask the user before installing or provide the official installer:
 - **macOS / Linux**: `curl -fsSL https://xmeta.eidos.space/install.sh | sh`
 - **Windows PowerShell**: `irm https://xmeta.eidos.space/install.ps1 | iex`
 - **From source**: `cargo install --path . --locked`
@@ -35,18 +35,18 @@ Always pass `--json` when scripting or inspecting results so stdout is compact J
 
 | Goal | Command |
 | :--- | :--- |
-| Inspect effective namespace & config paths | `xmeta --json config get` (run in target dir) |
-| Set/unset default user or project namespace | `xmeta config set [--project] <NS>` / `xmeta config unset [--project]` |
-| Read all properties or selected keys | `xmeta --json get "<path>" [KEY...]` |
-| Read scalar value(s) without JSON quotes | `xmeta get "<path>" <KEY...> --text` |
-| Read raw attribute bytes | `xmeta get "<path>" --raw` |
-| Merge/set typed properties (`=` / `:=`) | `xmeta --json set "<path>" <KEY=VAL\|KEY:=JSON>... [--dry-run] [--print]` |
-| Merge/set/remove keys or pipe JSON | `xmeta --json patch "<path>" [--set ...] [--remove KEY] [--from -] [--dry-run] [--print]` |
-| Remove specific keys | `xmeta --json unset "<path>" <KEY...> [--strict] [--dry-run] [--print]` |
-| Remove entire namespace on target | `xmeta --json clear "<path>"` |
-| Inspect, replace, or clear folder schema | `xmeta --json schema get\|set\|clear "<dir>"` |
-| Run read-only SQL over a folder | `xmeta --json query "<dir>" "<SELECT ...>" --params '[...]'` |
-| Sync, inspect, or clear attribute index cache | `xmeta --json index sync\|status\|clear "<dir>"` |
+| Inspect effective namespace & config paths | `hexis --json config get` (run in target dir) |
+| Set/unset default user or project namespace | `hexis config set [--project] <NS>` / `hexis config unset [--project]` |
+| Read all properties or selected keys | `hexis --json get "<path>" [KEY...]` |
+| Read scalar value(s) without JSON quotes | `hexis get "<path>" <KEY...> --text` |
+| Read raw attribute bytes | `hexis get "<path>" --raw` |
+| Merge/set typed properties (`=` / `:=`) | `hexis --json set "<path>" <KEY=VAL\|KEY:=JSON>... [--dry-run] [--print]` |
+| Merge/set/remove keys or pipe JSON | `hexis --json patch "<path>" [--set ...] [--remove KEY] [--from -] [--dry-run] [--print]` |
+| Remove specific keys | `hexis --json unset "<path>" <KEY...> [--strict] [--dry-run] [--print]` |
+| Remove entire namespace on target | `hexis --json clear "<path>"` |
+| Inspect, replace, or clear folder schema | `hexis --json schema get\|set\|clear "<dir>"` |
+| Run read-only SQL over a folder | `hexis --json query "<dir>" "<SELECT ...>" --params '[...]'` |
+| Sync, inspect, or clear attribute index cache | `hexis --json index sync\|status\|clear "<dir>"` |
 
 ## 3. Standard safe workflow
 
@@ -55,16 +55,16 @@ Follow **Scope -> Namespace -> Read -> Preview -> Write -> Verify**:
 1. **Clarify missing scope**: Confirm target file/folder path(s), property keys/types/values, namespace (if non-default), and whether the task is read-only or a mutation. Never guess unrelated files or keys.
 2. **Resolve namespace safely**: Precedence order is:
    1. `-n` / `--namespace <NS>`
-   2. `FS_META_NAMESPACE`
+   2. `HEXIS_NAMESPACE` (fallback `FS_META_NAMESPACE`)
    3. `--config <FILE>`
-   4. Nearest `.xmeta.json` walking up from the target `<path>` (or CWD for `xmeta config`)
-   5. User config (`$XDG_CONFIG_HOME/xmeta/config.json` / `%APPDATA%\xmeta\config.json`)
+   4. Nearest `.hexis.json` (fallback `.xmeta.json`) walking up from the target `<path>` (or CWD for `hexis config`)
+   5. User config (`$XDG_CONFIG_HOME/hexis/config.json` / `%APPDATA%\hexis\config.json`, falling back to legacy `xmeta/config.json`)
    6. Default `space.eidos.meta`
 
-   **Pitfall**: `xmeta --json config get` has no `<path>` argument and resolves `.xmeta.json` from CWD, whereas `get`/`set`/`schema`/`query`/`index` resolve from `<path>`. Run `config get` inside the target directory (or file's parent directory). If the user requested a specific namespace, pass `-n "<NS>"` explicitly. Do not modify `.xmeta.json` or user config unless requested.
-3. **Read before writing**: Inspect current values (`xmeta --json get "<path>"`) and folder schema (`xmeta --json schema get "<dir>"`) so you retain before-values and avoid clobbering existing fields.
+   **Pitfall**: `hexis --json config get` has no `<path>` argument and resolves `.hexis.json` / `.xmeta.json` from CWD, whereas `get`/`set`/`schema`/`query`/`index` resolve from `<path>`. Run `config get` inside the target directory (or file's parent directory). If the user requested a specific namespace, pass `-n "<NS>"` explicitly. Do not modify `.hexis.json` or user config unless requested.
+3. **Read before writing**: Inspect current values (`hexis --json get "<path>"`) and folder schema (`hexis --json schema get "<dir>"`) so you retain before-values and avoid clobbering existing fields.
 4. **Preview then write**: Run `--dry-run` on `set`/`patch`/`unset`, then write with `--print`.
-5. **Verify & report**: Re-read with `xmeta --json get "<path>"` (or a verification `query`) and report exact path(s), resolved namespace, before/after values, `xmeta --version`, and any failures. Target file contents must remain untouched.
+5. **Verify & report**: Re-read with `hexis --json get "<path>"` (or a verification `query`) and report exact path(s), resolved namespace, before/after values, `hexis --version`, and any failures. Target file contents must remain untouched.
 
 ## 4. Core playbooks
 
@@ -76,26 +76,26 @@ Follow **Scope -> Namespace -> Read -> Preview -> Write -> Verify**:
 - Prefer piping JSON to `patch --from -` whenever keys contain `=` or end with `:`, or when values come from user/untrusted text or contain newlines/quotes:
 
 ```sh
-xmeta --json get "note.md"
-xmeta --json set "note.md" status=Active rating:=5 --dry-run
-xmeta --json set "note.md" status=Active rating:=5 --print
-printf '%s' '{"tags":["review","draft"],"archived":false}' | xmeta --json patch "note.md" --from - --print
+hexis --json get "note.md"
+hexis --json set "note.md" status=Active rating:=5 --dry-run
+hexis --json set "note.md" status=Active rating:=5 --print
+printf '%s' '{"tags":["review","draft"],"archived":false}' | hexis --json patch "note.md" --from - --print
 ```
 
 ### Folder schemas
 
-`xmeta schema set` **replaces** the entire folder schema (it does not append). Always read the current schema first and include existing columns you want to keep:
+`hexis schema set` **replaces** the entire folder schema (it does not append). Always read the current schema first and include existing columns you want to keep:
 
 ```sh
-xmeta --json schema get "./notes"
-xmeta --json schema set "./notes" "rating INTEGER, status TEXT, tags TEXT"
+hexis --json schema get "./notes"
+hexis --json schema set "./notes" "rating INTEGER, status TEXT, tags TEXT"
 ```
 
 For column names with spaces/Unicode or decoupled storage keys, pass versioned JSON (`version: 1`):
 
 ```sh
 printf '%s' '{"version":1,"fields":[{"name":"Review status","type":"TEXT","key":"review-status"},{"name":"rating","type":"INTEGER"}]}' \
-  | xmeta --json schema set "./notes" --from -
+  | hexis --json schema set "./notes" --from -
 ```
 
 Schema rules:
@@ -108,18 +108,18 @@ Schema rules:
 
 ```sh
 # Default listing (id, size, and custom columns for files)
-xmeta --json query "./notes"
+hexis --json query "./notes"
 
 # Parameterized, sorted, paginated query (prefer is_dir = 0 for files only)
-xmeta --json query "./notes" \
+hexis --json query "./notes" \
   "SELECT id, rating, status FROM files WHERE is_dir = 0 AND rating >= ? ORDER BY rating DESC, id ASC" \
   --params '[4]' --limit 50 --offset 0
 
 # Direct O(1) lookup by relative POSIX path
-xmeta --json query "./notes" "SELECT id, size, tags FROM files WHERE id = ?" --params '["sub/note.md"]'
+hexis --json query "./notes" "SELECT id, size, tags FROM files WHERE id = ?" --params '["sub/note.md"]'
 
 # Filter JSON array column (tags) with SQLite json_each
-xmeta --json query "./notes" \
+hexis --json query "./notes" \
   "SELECT id FROM files WHERE is_dir = 0 AND json_valid(tags) AND EXISTS (SELECT 1 FROM json_each(files.tags) WHERE value = ?) ORDER BY id" \
   --params '["urgent"]'
 ```
@@ -133,11 +133,11 @@ Query behavior:
 
 ### Batch updates across matching files
 
-`xmeta query` is read-only. To update files matching a condition:
-1. Run `xmeta --json query "<dir>" "SELECT id FROM files WHERE ... ORDER BY id" --params '[...]' --limit 500 --offset 0` (page until `has_more` is `false`).
+`hexis query` is read-only. To update files matching a condition:
+1. Run `hexis --json query "<dir>" "SELECT id FROM files WHERE ... ORDER BY id" --params '[...]' --limit 500 --offset 0` (page until `has_more` is `false`).
 2. For large sets or destructive edits (`unset`, `clear`, `--replace`), confirm the matched target list and count with the user before writing.
-3. Update each `<dir>/<id>` via `xmeta --json set` or `xmeta --json patch --from -` (CLI writes automatically write-through to an existing attribute index).
-4. Re-run the `xmeta --json query` to verify the batch result.
+3. Update each `<dir>/<id>` via `hexis --json set` or `hexis --json patch --from -` (CLI writes automatically write-through to an existing attribute index).
+4. Re-run the `hexis --json query` to verify the batch result.
 
 For transactional SQL `UPDATE` / `DELETE` across many rows via an external SQLite host, see [references/sql-and-extension.md](references/sql-and-extension.md).
 
@@ -147,18 +147,18 @@ For transactional SQL `UPDATE` / `DELETE` across many rows via an external SQLit
 - For fast repeated read-only queries on stable trees:
 
 ```sh
-xmeta --json index sync "./notes"
-xmeta --json query "./notes" "SELECT id, rating FROM files WHERE status = ? ORDER BY rating DESC" --params '["Active"]' --index cached
+hexis --json index sync "./notes"
+hexis --json query "./notes" "SELECT id, rating FROM files WHERE status = ? ORDER BY rating DESC" --params '["Active"]' --index cached
 ```
 
-- Use `--index none` to bypass the disk cache completely, `xmeta --json index status "<dir>"` to inspect cache path/entries, and `xmeta --json index clear "<dir>"` to remove it. Use `XMETA_INDEX_DIR` to relocate cache storage.
+- Use `--index none` to bypass the disk cache completely, `hexis --json index status "<dir>"` to inspect cache path/entries, and `hexis --json index clear "<dir>"` to remove it. Use `HEXIS_INDEX_DIR` (fallback `XMETA_INDEX_DIR`) to relocate cache storage.
 
 ## 5. Safety guardrails & exit codes
 
 - **Existing targets only**: Never creates files or modifies file contents.
 - **Rejected targets**: Symlinks, Windows reparse points, and Unix regular files with multiple hard links (`nlink > 1`) are rejected on write.
 - **No inheritance**: Directory properties apply only to that directory.
-- **Corrupt envelopes**: Never silently overwrite corrupt JSON (`exit 4`) with `--replace` or `clear`. Inspect with `xmeta get "<path>" --raw` and ask the user how to proceed.
+- **Corrupt envelopes**: Never silently overwrite corrupt JSON (`exit 4`) with `--replace` or `clear`. Inspect with `hexis get "<path>" --raw` and ask the user how to proceed.
 - **Whole-namespace destructive ops**: Only use `clear` or `--replace` when explicitly requested; otherwise prefer `set`, `patch`, or `unset`.
 
 | Exit | JSON `error.code` | Meaning |

@@ -1,0 +1,444 @@
+---
+import type { Locale } from "../data/i18n";
+import { files, demoScenes } from "../data/demo";
+interface Props {
+  locale: Locale;
+}
+const zh = Astro.props.locale === "zh";
+---
+
+<div class="wrap">
+  <section class="cover">
+    <div class="lead">
+      <div class="folio">
+        <i></i> {zh ? "文件管理田野指南" : "A field guide to file metadata"}
+      </div>
+      <h1>
+        {zh ? "为每个文件" : "Custom properties"}{" "}
+        <em>{zh ? "添加自定义属性。" : "for every file."}</em>
+      </h1>
+      <p>
+        {zh
+          ? "笔记、观测数据、研究报告。用 xmeta 给它们添加相同的属性，用 SQL 一起查询。"
+          : "Give your notes, data, and reports the same fields. Query the whole project with SQL."}
+      </p>
+      <div class="links">
+        <a href="#install">
+          {zh ? "安装 xmeta" : "Install xmeta"} <span>↓</span>
+        </a>
+        <a href="#story">{zh ? "读一则小故事" : "Read the story"} ↘</a>
+      </div>
+    </div>
+    <figure>
+      <svg
+        viewBox="0 0 570 530"
+        role="img"
+        aria-label={
+          zh
+            ? "候鸟迁徙报告与随附的观测表和笔记"
+            : "An illustrated migration report, field notes, and a bird count spreadsheet"
+        }
+      >
+        <defs>
+          <clipPath id="print">
+            <path d="M0 0H310L350 40V416H0Z" />
+          </clipPath>
+          <filter id="grain">
+            <feTurbulence
+              baseFrequency=".62"
+              numOctaves="3"
+              stitchTiles="stitch"
+              type="fractalNoise"
+            />
+          </filter>
+          <pattern id="ruled" width="15" height="21" patternUnits="userSpaceOnUse">
+            <path d="M0 .5H15" stroke="#99ada1" />
+          </pattern>
+          <pattern id="cells" width="55" height="22" patternUnits="userSpaceOnUse">
+            <path d="M0 22V0H55" stroke="#718776" stroke-width="1.3" fill="none" />
+          </pattern>
+          <g id="bird">
+            <path
+              fill="#172e2a"
+              d="M1 116L101 102Q154 74 211 100Q245 116 312 90L327 89 360 94 324 97Q311 107 302 101C262 108 232 129 194 119Q146 139 100 112L0 120 64 112Z"
+            />
+            <path
+              fill="#efeada"
+              d="M102 105Q150 76 202 98L225 110Q198 107 183 121Q133 123 102 105Z"
+            />
+            <path
+              fill="#142b27"
+              d="M189 104Q143 95 121 68C95 33 58 25 13 3L68 18 31 0 102 21 71 3 139 28 110 9Q192 28 204 100Z"
+            />
+            <path fill="#f6f1dc" d="M202 104C174 90 153 76 138 52L96 23C138 36 186 49 202 104Z" />
+            <path
+              fill="#112825"
+              d="M186 101Q166 151 114 165L10 200 54 177 1 188 50 165 9 170 98 132 133 98Z"
+            />
+            <path
+              fill="#eae3ca"
+              d="M190 101C161 129 139 141 76 158L98 145 74 149 108 131 84 134Q126 110 143 95Z"
+            />
+            <path fill="#c43118" d="M300 93Q311 82 325 90L314 93Z" />
+            <circle cx="316" cy="93" r="1.6" fill="#fff6dc" />
+          </g>
+        </defs>
+        <g class="slip" transform="translate(34 99) rotate(-12 152 160)">
+          <rect width="302" height="327" fill="#eee8cf" stroke="#baa98a" />
+          <rect x="18" y="20" width="265" height="290" fill="url(#ruled)" />
+          <path d="M46 0V327" stroke="#c58768" />
+          <text x="16" y="36">
+            notes.md
+          </text>
+        </g>
+        <g class="slip" transform="translate(116 34) rotate(5 175 208)">
+          <g clip-path="url(#print)">
+            <rect width="350" height="416" fill="#eae3c7" />
+            <circle cx="210" cy="197" r="117" fill="#ee5327" />
+            <path fill="#a3ada0" d="M0 233L68 241 122 232 153 240 207 234 275 207 353 218V417H0Z" />
+            <path
+              fill="#4a7065"
+              d="M0 228L58 215 85 226 110 226 195 255 242 261 309 247 350 227V416H0Z"
+            />
+            <path fill="#19423c" d="M0 245L73 253 125 277 187 286 269 266 351 273V416H0Z" />
+            <path fill="#d9cfab" d="M0 302H350V416H0Z" />
+            {Array.from({ length: 18 }, (_, i) => (
+              <path
+                d={`M${((i * 123) % 310) - 20} ${305 + i * 6}h${25 + i * 7}`}
+                stroke="#517467"
+                stroke-width={(i % 3) + 1}
+              />
+            ))}
+            <path fill="#16352e" d="M0 324L52 349 96 358 205 382 295 383 350 402V416H0Z" />
+            <use href="#bird" transform="translate(18 110) rotate(-12 160 95) scale(.85)" />
+            <use href="#bird" transform="translate(211 204) rotate(-13) scale(.29)" />
+            <use href="#bird" transform="translate(72 255) rotate(-10) scale(.19)" />
+            <rect
+              width="350"
+              height="416"
+              opacity=".38"
+              filter="url(#grain)"
+              style="mix-blend-mode: multiply"
+            />
+            <text
+              x="22"
+              y="37"
+              style="
+                font:
+                  34px Georgia,
+                  serif;
+                letter-spacing: -1.7px;
+              "
+            >
+              Migration Atlas
+            </text>
+            <text x="24" y="58" style="font-size: 9px; letter-spacing: 2px">
+              SPRING SURVEY / VOL. 01
+            </text>
+            <path fill="#a39772" opacity=".5" d="M303 0V47H350Z" />
+            <path fill="#fffcec" d="M310 0V40H350Z" />
+            <text x="20" y="397" style="fill: #fffbea">
+              report.pdf
+            </text>
+          </g>
+        </g>
+        <g class="slip" transform="translate(305 326) rotate(-7 114 85)">
+          <rect width="229" height="152" fill="#dae4cc" stroke="#72876d" />
+          <rect x="0" y="0" width="229" height="34" fill="#2c5948" />
+          <text x="13" y="22" style="fill: white">
+            counts.csv
+          </text>
+          <rect x="4" y="40" width="221" height="108" fill="url(#cells)" />
+          {["MAR", "APR", "MAY", "JUN"].map((month, i) => (
+            <g transform={`translate(10 ${61 + i * 22})`}>
+              <text>{month}</text>
+              <text x="57">{[41, 78, 106, 54][i]}</text>
+              <rect x="109" y="-10" width={[34, 65, 91, 45][i]} height="10" fill="#be4826" />
+            </g>
+          ))}
+        </g>
+        <g transform="translate(10 330) rotate(-8)" class="slip">
+          <rect width="166" height="42" fill="#f9c649" stroke="#c29223" />
+          <circle cx="16" cy="21" r="4" fill="none" stroke="#655322" stroke-width="2" />
+          <text x="31" y="26">
+            project: Atlas
+          </text>
+        </g>
+      </svg>
+      <figcaption>
+        Fig. 01 &nbsp; / &nbsp; {zh ? "一个项目，三份资料" : "Three files from one project"}
+      </figcaption>
+    </figure>
+  </section>
+  <section id="story">
+    <article>
+      <div>
+        <span class="folio">01 &nbsp; / &nbsp; notes.md</span>
+        <h2>{zh ? "从笔记开头的几行字说起。" : "It starts with a note."}</h2>
+        <p>
+          {zh
+            ? "在 Markdown 笔记开头写上项目和状态，这几行就叫 Frontmatter。在 Obsidian Bases 里，你可以按这些属性筛选笔记。"
+            : "Those lines at the top of a Markdown note are called frontmatter. They give the note a project and a status. In Obsidian Bases, you can filter notes by either one."}
+        </p>
+      </div>
+      <div class="page">
+        <pre>---<br/><b>project</b>: Atlas<br/><b>status</b>: Done<br/>---</pre>
+        <i>{zh ? "春季观测记录已整理完毕。" : "The last cranes flew north this morning."}</i>
+      </div>
+    </article>
+    <article>
+      <div>
+        <span class="folio">02 &nbsp; / &nbsp; report.pdf + counts.csv</span>
+        <h2>{zh ? "那报告和数据呢？" : "What about the PDF and CSV?"}</h2>
+        <p>
+          {zh
+            ? "xmeta 把同名属性保存在文件系统里。给每份文件单独设值，PDF 的排版、CSV 的列和原来的 Frontmatter 都保持原样。"
+            : "With xmeta, give each file the same two fields. Values live in the filesystem, separate from frontmatter. Your report keeps its layout and your spreadsheet keeps its columns."}
+        </p>
+      </div>
+      <div class="register">
+        <table>
+          <thead>
+            <tr>
+              <th>{zh ? "文件" : "File"}</th>
+              <th>project</th>
+              <th>status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((f) => (
+              <tr data-status={f.status}>
+                <td>{f.name}</td>
+                <td>Atlas</td>
+                <td>{f.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <label>
+          <input type="checkbox" />
+          {zh ? "只看待审核的资料" : "Show only files awaiting review"}
+        </label>
+      </div>
+    </article>
+    <article>
+      <div>
+        <span class="folio">03 &nbsp; / &nbsp; SQL</span>
+        <h2>{zh ? "一条查询，找齐两份资料。" : "One query finds both."}</h2>
+        <p>
+          {zh
+            ? "在 Atlas 文件夹里运行这条命令，就能列出待审核的文件。无需先导入数据库。"
+            : "Run this in the Atlas folder to see what’s left to review. No database import required."}
+        </p>
+      </div>
+      <pre class="sql">{demoScenes[3].command}<br/><br/><span>{demoScenes[3].output}</span></pre>
+    </article>
+  </section>
+</div>
+<style>
+  .cover,
+  article {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5%;
+    align-items: center;
+    padding-block: clamp(40px, 5vw, 80px);
+  }
+  .lead {
+    padding-bottom: 4%;
+  }
+  .folio,
+  figcaption {
+    font: 12px/1.5 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+  }
+  .folio i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 7px;
+  }
+  h1,
+  h2 {
+    font: 400 clamp(62px, 7.85vw, 109px)/0.93 var(--display);
+    letter-spacing: -0.066em;
+    margin-block: 34px 28px;
+  }
+  h1 em {
+    display: block;
+    color: var(--accent);
+    font-size: 0.83em;
+    line-height: 1.16;
+  }
+  h1:lang(zh-CN) {
+    font-size: clamp(44px, 5.65vw, 82px);
+    line-height: 1.24;
+    letter-spacing: -0.045em;
+  }
+  h1:lang(zh-CN) em {
+    font-style: normal;
+  }
+  p {
+    max-width: 43ch;
+    text-wrap: pretty;
+    font-size: clamp(17px, 1.42vw, 21px);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin-top: 32px;
+    font-size: 15px;
+  }
+  a:first-child {
+    padding: 14px 22px;
+    border-radius: 50px;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+  a span {
+    margin-left: 12px;
+  }
+  a:first-child:hover {
+    background: var(--accent);
+  }
+  figure {
+    position: relative;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .slip {
+    filter: drop-shadow(2px 9px 8px #3b2c1426);
+  }
+  text {
+    fill: #1c3229;
+    font: 14px var(--mono);
+  }
+  figcaption {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  article {
+    border-top: 1px solid var(--rule);
+  }
+  h2 {
+    font-size: clamp(34px, 4vw, 58px);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-block: 20px;
+  }
+  h2:lang(zh-CN) {
+    line-height: 1.35;
+  }
+  .page {
+    margin-inline: 4px;
+    padding: 24px 32px;
+    background: repeating-linear-gradient(#fffcf3 0 29px, #dfdfcb 29px 30px);
+    line-height: 30px;
+    box-shadow: 1px 5px 13px #322b1512;
+    transform: rotate(1deg);
+  }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  b {
+    color: var(--accent);
+  }
+  .page i {
+    font: italic 20px/30px var(--display);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 14px var(--mono);
+    text-align: left;
+  }
+  td,
+  th {
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0;
+  }
+  th {
+    border-top: 1px solid var(--ink);
+  }
+  [data-status="Review"] td:last-child {
+    color: var(--accent);
+  }
+  label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  input {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+  }
+  .register:has(:checked) [data-status="Done"] {
+    display: none;
+  }
+  .register {
+    min-height: 224px;
+  }
+  .sql {
+    color: var(--paper);
+    background: #22362e;
+    padding: 26px;
+    line-height: 1.65;
+    tab-size: 6;
+  }
+  .sql span {
+    color: #f2cd7d;
+  }
+  @media (max-width: 770px) {
+    .cover,
+    article {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    .lead {
+      padding: 0;
+    }
+    h1 {
+      font-size: clamp(56px, 15vw, 91px);
+      margin-block: 23px 18px;
+    }
+    h1:lang(zh-CN) {
+      font-size: 10.5vw;
+    }
+    .links {
+      gap: 16px;
+      font-size: 14px;
+      margin-top: 24px;
+    }
+    figure {
+      max-width: 480px;
+      margin: auto;
+    }
+    .folio,
+    table {
+      font-size: 12px;
+    }
+    .sql {
+      padding: 18px;
+      font-size: 12px;
+    }
+  }
+</style>

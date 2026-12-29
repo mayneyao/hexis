@@ -1,5 +1,5 @@
 //! A small host for the existing extension, not a second filesystem query engine.
-use crate::{args::QueryArgs, error::CliError, output};
+use super::{args::QueryArgs, error::CliError, output};
 use fs_meta::folder_schema;
 use rusqlite::{
     hooks::{AuthAction, AuthContext, Authorization},

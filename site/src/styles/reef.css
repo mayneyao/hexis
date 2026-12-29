@@ -1,0 +1,127 @@
+/* Keep the preview concepts independent from the public landing page. */
+:root {
+  --sky: #a4e8f3;
+  --paper: #fffbe9;
+  --foam: #cef2eb;
+  --sand: #ffdf7a;
+  --ink: #123b3d;
+  --surface: #fffef6;
+  --accent: #9a3615;
+  --rule: #163f43;
+  --rule-strong: var(--ink);
+  --muted: #214d50;
+  --wash: var(--paper);
+  --sans: "Helvetica Neue", "IBM Plex Sans", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: Rockwell, "Rockwell Nova", "IBM Plex Serif", Georgia, "Songti SC", serif;
+  --container: 1080px;
+  --gutter: clamp(18px, 5vw, 60px);
+}
+html {
+  scroll-padding-top: 1rem;
+}
+body > header,
+.hero {
+  background: var(--sky);
+}
+body > header {
+  margin-bottom: -1px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+h1 {
+  letter-spacing: -0.06em;
+}
+h2 {
+  font-size: clamp(32px, 3.95vw, 48px);
+}
+h3 {
+  font-size: clamp(24px, 2.65vw, 32px);
+}
+:is(h1, h2, h3):lang(zh-CN) {
+  font-family: var(--sans);
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+}
+main p {
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 18px);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+main :lang(zh-CN) p {
+  line-height: 1.75;
+}
+.chapter {
+  padding-block: clamp(42px, 5vw, 64px);
+  border-top: 1px solid var(--ink);
+}
+.chapter-label {
+  text-transform: uppercase;
+  font: 14px/1.45 var(--mono);
+  letter-spacing: 0.05em;
+  margin-bottom: 18px;
+}
+.chapter .chapter-label,
+.chapter h2 {
+  text-align: center;
+}
+.reef-panel {
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 11px;
+  box-shadow: 6px 6px var(--ink);
+}
+.hero .button {
+  padding: 13px 23px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 4px 4px var(--ink);
+  background: #ffdf46;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.hero .button:hover {
+  background: #ffec87;
+}
+.hero .button:active {
+  box-shadow: 1px 1px var(--ink);
+  transform: translate(3px, 3px);
+}
+main .text-link {
+  font-size: 16px;
+  font-weight: 500;
+  gap: 0.4rem;
+}
+:focus-visible {
+  outline: 3px solid #b93e19;
+}
+.setup :focus-visible {
+  outline-color: var(--sand);
+}
+@media (max-width: 780px) {
+  .chapter-label {
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  #demo h2:lang(en) {
+    font-size: clamp(23px, 6.9vw, 36px);
+  }
+  .hero .description {
+    text-wrap: balance;
+  }
+  .reef-panel {
+    box-shadow: 4px 4px var(--ink);
+    border-width: 2px;
+  }
+  h2 {
+    font-size: clamp(27px, 6vw, 36px);
+  }
+}

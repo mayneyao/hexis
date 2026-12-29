@@ -76,6 +76,23 @@ jobs:
       - name: Package artifacts
         shell: bash
         run: |
+          # Create an archive from a staging dir. Respects matrix.archive_ext,
+          # falling back to .tar.gz when no zip tool is available (as before).
+          create_archive() {
+            local staging_dir="$1" base="$2"
+            if [[ "${{ matrix.archive_ext }}" == "zip" ]]; then
+              if command -v 7z >/dev/null 2>&1; then
+                (cd "$staging_dir" && 7z a "../dist/${base}.zip" .)
+              elif command -v zip >/dev/null 2>&1; then
+                (cd "$staging_dir" && zip -r "../dist/${base}.zip" .)
+              else
+                tar -czf "dist/${base}.tar.gz" -C "$staging_dir" .
+              fi
+            else
+              tar -czf "dist/${base}.tar.gz" -C "$staging_dir" .
+            fi
+          }
+
           mkdir -p dist
           src_bin="target/${{ matrix.target }}/release/${{ matrix.binary_name }}"
           
@@ -92,42 +109,30 @@ jobs:
           fi
 
           tag="${GITHUB_REF_NAME:-snapshot}"
-          archive_base="fs_meta-${tag}-${{ matrix.target }}"
-
-          if [[ "${{ matrix.archive_ext }}" == "zip" ]]; then
-            if command -v 7z >/dev/null 2>&1; then
-              (cd staging && 7z a "../dist/${archive_base}.zip" .)
-            elif command -v zip >/dev/null 2>&1; then
-              (cd staging && zip -r "../dist/${archive_base}.zip" .)
-            else
-              tar -czf "dist/${archive_base}.tar.gz" -C staging .
-            fi
-          else
-            tar -czf "dist/${archive_base}.tar.gz" -C staging .
-          fi
+          create_archive staging "fs_meta-${tag}-${{ matrix.target }}"
 
           # Package the native CLI separately so extension downloads stay unchanged.
           cli_src="target/${{ matrix.target }}/release/${{ matrix.cli_name }}"
+          hexis_name="${{ matrix.cli_name }}"
+          hexis_name="${hexis_name/xmeta/hexis}"
+          hexis_src="target/${{ matrix.target }}/release/${hexis_name}"
           if [[ "${{ matrix.cli_name }}" == *.exe ]]; then
+            cp "$hexis_src" "dist/hexis-${{ matrix.target }}.exe"
             cp "$cli_src" "dist/xmeta-${{ matrix.target }}.exe"
           else
+            cp "$hexis_src" "dist/hexis-${{ matrix.target }}"
             cp "$cli_src" "dist/xmeta-${{ matrix.target }}"
           fi
 
+          # hexis archive: current contents (hexis + xmeta compat binary).
+          # Legacy xmeta archive: pre-rebrand name and contents (xmeta only),
+          # so old download URLs and single-binary expectations keep working.
           mkdir -p staging-cli
-          cp "$cli_src" staging-cli/
-          cli_archive_base="xmeta-${tag}-${{ matrix.target }}"
-          if [[ "${{ matrix.archive_ext }}" == "zip" ]]; then
-            if command -v 7z >/dev/null 2>&1; then
-              (cd staging-cli && 7z a "../dist/${cli_archive_base}.zip" .)
-            elif command -v zip >/dev/null 2>&1; then
-              (cd staging-cli && zip -r "../dist/${cli_archive_base}.zip" .)
-            else
-              tar -czf "dist/${cli_archive_base}.tar.gz" -C staging-cli .
-            fi
-          else
-            tar -czf "dist/${cli_archive_base}.tar.gz" -C staging-cli .
-          fi
+          mkdir -p staging-cli-legacy
+          cp "$hexis_src" "$cli_src" staging-cli/
+          cp "$cli_src" staging-cli-legacy/
+          create_archive staging-cli "hexis-${tag}-${{ matrix.target }}"
+          create_archive staging-cli-legacy "xmeta-${tag}-${{ matrix.target }}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -159,8 +164,11 @@ jobs:
           find downloaded/ -type f -exec cp {} release-assets/ \;
           cd release-assets
           sha256sum * > SHA256SUMS
+          sha256sum -c SHA256SUMS
           ls -lh
 
+      # Runs after SHA256SUMS is finalized above, so the attestation
+      # subject set covers every published asset including SHA256SUMS.
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:

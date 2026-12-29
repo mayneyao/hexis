@@ -1,10 +1,10 @@
-use crate::args::{
+use super::args::{
     ClearArgs, Cli, Command, ConfigArgs, ConfigCommand, GetArgs, IndexArgs, IndexCommand,
     PatchArgs, SetArgs, UnsetArgs,
 };
-use crate::config;
-use crate::error::{CliError, CliErrorKind};
-use crate::output;
+use super::config;
+use super::error::{CliError, CliErrorKind};
+use super::output;
 use fs_meta::properties::{self, MAX_ENVELOPE_BYTES};
 use serde_json::{Map, Value};
 use std::fs;
@@ -38,8 +38,8 @@ fn run_inner(cli: Cli) -> Result<(), CliError> {
                 Command::Unset(args) => unset(&namespace, json, args),
                 Command::Patch(args) => patch(&namespace, json, args),
                 Command::Clear(args) => clear(&namespace, args),
-                Command::Schema(args) => crate::schema_command::run(&namespace, json, args),
-                Command::Query(args) => crate::query::run(&namespace, json, args),
+                Command::Schema(args) => super::schema_command::run(&namespace, json, args),
+                Command::Query(args) => super::query::run(&namespace, json, args),
                 Command::Index(args) => index_command(&namespace, json, args),
                 Command::Config(_) => unreachable!(),
             }
@@ -61,9 +61,9 @@ fn command_target(command: &Command) -> Option<&Path> {
             | IndexCommand::Clear { path } => path,
         }),
         Command::Schema(args) => Some(match &args.command {
-            crate::args::SchemaCommand::Get { path }
-            | crate::args::SchemaCommand::Set { path, .. }
-            | crate::args::SchemaCommand::Clear { path } => path,
+            super::args::SchemaCommand::Get { path }
+            | super::args::SchemaCommand::Set { path, .. }
+            | super::args::SchemaCommand::Clear { path } => path,
         }),
         Command::Config(_) => None,
     }

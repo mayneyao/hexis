@@ -4,7 +4,7 @@ use std::path::PathBuf;
 /// Read, write, and query file metadata.
 #[derive(Debug, Parser)]
 #[command(
-    name = "xmeta",
+    name = "hexis",
     version,
     about = "Read, write, and query file metadata (native xattr / Windows ADS, bundled SQLite)",
     arg_required_else_help = true,
@@ -14,8 +14,9 @@ use std::path::PathBuf;
 pub struct Cli {
     /// Override the attribute namespace.
     ///
-    /// Defaults to FS_META_NAMESPACE, the --config file, the nearest .xmeta.json,
-    /// the user config, or space.eidos.meta, in that order.
+    /// Defaults to HEXIS_NAMESPACE (or FS_META_NAMESPACE), the --config file,
+    /// the nearest .hexis.json (or .xmeta.json), the user config, or space.eidos.meta,
+    /// in that order.
     #[arg(short = 'n', long, global = true, value_name = "NAMESPACE")]
     pub namespace: Option<String>,
 
@@ -158,13 +159,13 @@ pub enum ConfigCommand {
         #[arg(value_name = "NAMESPACE")]
         namespace: String,
 
-        /// Write .xmeta.json in the current project instead of the user config.
+        /// Write .hexis.json (or update an existing project config) instead of the user config.
         #[arg(long)]
         project: bool,
     },
     /// Remove the configured namespace.
     Unset {
-        /// Update .xmeta.json in the current project instead of the user config.
+        /// Update the project config (.hexis.json / .xmeta.json) instead of the user config.
         #[arg(long)]
         project: bool,
     },

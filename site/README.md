@@ -1,11 +1,14 @@
 # Landing site
 
-Bilingual Astro site for `xmeta`, hosted at
-`https://xmeta.eidos.space`.
+Bilingual Astro site for **Hexis by Eidos** (formerly `xmeta`), hosted at
+`https://xmeta.eidos.space` ahead of the cutover to `https://eidos.space/hexis`.
+See [`cutover-redirects.md`](cutover-redirects.md) for the 301 redirect plan
+that preserves HTTP 200 on `/install.sh`, `/install.ps1`, `/cli/latest.txt`,
+`/llms.txt`, and `/docs/*.md`.
 
-The design follows eidos.space: warm paper and ink, IBM Plex Serif headings,
-IBM Plex Sans body text, IBM Plex Mono commands, and restrained violet accents.
-Sans and Serif Latin fonts are vendored from the official site's Fontsource
+The pixel coastline introduces the Reef sample project. The landing page uses
+a Rockwell-style display stack, IBM Plex Mono for commands, and a sea-green,
+sky-blue and warm yellow palette. Sans and Serif Latin fonts are vendored from the official site's Fontsource
 5.2.6 assets, with their original licenses in `src/assets/fonts/`.
 
 The folder-table mark lives in `public/logo.svg` and is shared by both language
@@ -77,29 +80,21 @@ source reference.
 
 ## Product demonstration
 
-The Hero shows a film and TV library: list movie and episode files with `ls`,
-define genre, watch status, and personal rating with `schema set`, update a movie
-with `xmeta set`, then query highly rated science-fiction picks. Commands and
-plain-text output accumulate in one terminal,
-sized for the complete session without internal scrolling. Its height stays
-stable during playback and adjusts to the screen width. Visitors can pause or
-replay; completed sessions keep their output visible. Commands and results are
-curated examples; the demo does not execute input or access files.
+The Reef demo shows three sample files with project and status properties.
+Switching from All files to Needs review updates the rows, count, SQL and
+copyable query command. The example is static and does not access local files.
+The unfiltered table and setup instructions remain readable without JavaScript.
+The following section contrasts Markdown frontmatter with native properties.
 
-Playback starts only when the demo is visible, pauses when the page is hidden,
-and respects reduced motion. The first scene is readable without JavaScript.
-No database engine or command interpreter is downloaded. English and Chinese
-demo copy lives in `src/data/demo.ts`.
-
-The Hero installer has two options: macOS / Linux and Windows. It shows only the
+The installer has two options: macOS / Linux and Windows. It shows only the
 platform choices, command, and copy button. It detects the browser platform
 initially and remembers an explicit selection for the session, including when
 changing the page language.
 
-The final section presents Eidos Lite as a general-purpose GUI, with a link to
+The Eidos Lite section presents the app as a general-purpose GUI, with a link to
 the file metadata section of the Spark licensing page in English and Chinese.
 File metadata management in Eidos Lite requires a Spark license. Eidos Lite and
-xmeta share the default `space.eidos.meta` namespace for file properties. This
+Hexis share the default `space.eidos.meta` namespace for file properties. This
 does not imply automatic synchronization of their schema or view configuration.
 
 The landing page has two external links: GitHub in the header and the Eidos Lite
@@ -121,25 +116,27 @@ irm https://xmeta.eidos.space/install.ps1 | iex
 
 Both scripts resolve `public/cli/latest.txt`, download the native binary and
 `SHA256SUMS` from the corresponding GitHub release, verify its checksum and
-reported version, then replace the installation. No archive extraction, Rust,
-SQLite, or administrator privileges are required. Re-run to update.
+reported version, install `hexis`, and create an `xmeta` compatibility
+symlink/shim. No archive extraction, Rust, SQLite, or administrator privileges
+are required. Re-run to update.
 
 The destination defaults to `~/.local/bin`. Unix users whose PATH does not
 include that directory receive a PATH reminder. The Windows installer adds it
-to the user and current-session PATH; set `XMETA_NO_MODIFY_PATH=1` to disable
-that behavior.
+to the user and current-session PATH; set `HEXIS_NO_MODIFY_PATH=1` (or
+`XMETA_NO_MODIFY_PATH=1`) to disable that behavior.
 
 For a pinned version or custom directory:
 
 ```bash
 curl -fsSL https://xmeta.eidos.space/install.sh | sh -s -- \
-  --version 0.6.0 --install-dir "$HOME/.local/bin"
+  --version 0.7.0 --install-dir "$HOME/.local/bin"
 ```
 
-The scripts also accept `XMETA_VERSION`, `XMETA_INSTALL_DIR`, `XMETA_LATEST_URL`,
-and `XMETA_DOWNLOAD_BASE`. The last two allow private mirrors and isolated tests.
-Update `public/cli/latest.txt` and `src/data/project.ts` with each stable release;
-the tests check them against the Cargo package version.
+The scripts accept `HEXIS_VERSION`, `HEXIS_INSTALL_DIR`, `HEXIS_LATEST_URL`,
+and `HEXIS_DOWNLOAD_BASE`, with `XMETA_*` fallbacks. The last two allow private
+mirrors and isolated tests. Update `public/cli/latest.txt` and
+`src/data/project.ts` with each stable release; the tests check them against the
+Cargo package version.
 
 Installer tests use a local HTTP fixture and temporary install directories,
 including checksum failures and preservation of an existing installation. Unix

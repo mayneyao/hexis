@@ -43,7 +43,7 @@ async function assertNoSymlinks(dir) {
 
 function extractCliSubcommands(argsSource) {
   const enumMatch = argsSource.match(/pub enum Command\s*\{([\s\S]*?)\n\}/);
-  assert.ok(enumMatch, "Could not locate pub enum Command in src/bin/xmeta/args.rs");
+  assert.ok(enumMatch, "Could not locate pub enum Command in src/bin/cli/args.rs");
   const commands = [];
   for (const line of enumMatch[1].split(/\r?\n/)) {
     const trimmed = line.trim();
@@ -57,11 +57,11 @@ function extractCliSubcommands(argsSource) {
   return commands;
 }
 
-test("skills directory discovers the xmeta skill and contains no symlinks", async () => {
+test("skills directory discovers the hexis skill and contains no symlinks", async () => {
   const entries = await readdir(skillsRoot, { withFileTypes: true });
   const skillDirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-  assert.ok(skillDirs.includes("xmeta"), "Expected skills/xmeta directory to exist");
-  await assertNoSymlinks(path.join(skillsRoot, "xmeta"));
+  assert.ok(skillDirs.includes("hexis"), "Expected skills/hexis directory to exist");
+  await assertNoSymlinks(path.join(skillsRoot, "hexis"));
 });
 
 test("all SKILL.md files comply with the Agent Skills specification", async () => {
@@ -140,12 +140,12 @@ test("all SKILL.md files comply with the Agent Skills specification", async () =
   }
 });
 
-test("xmeta skill and CLI reference cover all CLI subcommands", async () => {
-  const argsRs = await readFile(path.join(repoRoot, "src/bin/xmeta/args.rs"), "utf8");
+test("hexis skill and CLI reference cover all CLI subcommands", async () => {
+  const argsRs = await readFile(path.join(repoRoot, "src/bin/cli/args.rs"), "utf8");
   const subcommands = extractCliSubcommands(argsRs);
 
-  const skillMd = await readFile(path.join(skillsRoot, "xmeta/SKILL.md"), "utf8");
-  const cliRef = await readFile(path.join(skillsRoot, "xmeta/references/cli-reference.md"), "utf8");
+  const skillMd = await readFile(path.join(skillsRoot, "hexis/SKILL.md"), "utf8");
+  const cliRef = await readFile(path.join(skillsRoot, "hexis/references/cli-reference.md"), "utf8");
 
   for (const cmd of subcommands) {
     const pattern = new RegExp(`\\b${cmd}\\b`);
@@ -156,6 +156,45 @@ test("xmeta skill and CLI reference cover all CLI subcommands", async () => {
 
 test("README documents npx skills installation and links SKILL.md", async () => {
   const readme = await readFile(path.join(repoRoot, "README.md"), "utf8");
-  assert.match(readme, /npx skills add mayneyao\/xmeta/);
-  assert.match(readme, /skills\/xmeta\/SKILL\.md/);
+  assert.match(readme, /npx skills add mayneyao\/hexis/);
+  assert.match(readme, /skills\/hexis\/SKILL\.md/);
+});
+
+test("agent docs llms index has no conflict markers or duplicate docs (#11)", async () => {
+  const source = await readFile(path.join(repoRoot, "site/src/data/agent-docs.ts"), "utf8");
+  assert.doesNotMatch(
+    source,
+    /^<{7} |^={7}$|^>{7} /m,
+    "agent-docs.ts must not contain unresolved merge conflict markers",
+  );
+
+  const indexStart = source.indexOf("export const llmsIndex");
+  assert.ok(indexStart >= 0, "agent-docs.ts must export llmsIndex");
+  const templateStart = source.indexOf("`", indexStart);
+  const templateEnd = source.indexOf("\n`;", templateStart);
+  assert.ok(templateStart >= 0 && templateEnd > templateStart, "llmsIndex template not found");
+  const llmsIndex = source.slice(templateStart, templateEnd);
+
+  assert.match(llmsIndex, /# Hexis \(formerly xmeta\)/);
+  assert.match(llmsIndex, /Hexis reads, writes, and queries properties/);
+  assert.match(llmsIndex, /attribute indexes/);
+  assert.match(llmsIndex, /hexis --version/);
+  assert.match(llmsIndex, /hexis query/);
+  assert.match(llmsIndex, /hexis schema/);
+  assert.match(llmsIndex, /hexis index/);
+  assert.doesNotMatch(llmsIndex, /xmeta reads and writes/);
+  assert.doesNotMatch(llmsIndex, /Exact xmeta commands/);
+
+  const expectedLinks = [
+    "/docs/agent-guide.md",
+    "/docs/cli.md",
+    "/docs/extension.md",
+    "/llms-full.txt",
+  ];
+  for (const link of expectedLinks) {
+    const occurrences = llmsIndex.split(link).length - 1;
+    assert.equal(occurrences, 1, `llmsIndex must link ${link} exactly once, found ${occurrences}`);
+  }
+  const documentationHeadings = llmsIndex.split("## Documentation").length - 1;
+  assert.equal(documentationHeadings, 1, "llmsIndex must have exactly one Documentation section");
 });

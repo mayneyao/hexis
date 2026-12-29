@@ -1,4 +1,4 @@
-use crate::error::{CliError, CliErrorKind};
+use super::error::{CliError, CliErrorKind};
 use serde::Serialize;
 use serde_json::Value;
 use std::io::{self, ErrorKind, Write};
@@ -49,7 +49,7 @@ pub fn raw(bytes: &[u8]) -> Result<(), CliError> {
     Ok(())
 }
 
-pub fn print_error(error: &CliError) {
+pub fn print_error(error: &CliError, bin_name: &str) {
     if error.json {
         let report = ErrorReport {
             error: ErrorDetail {
@@ -68,9 +68,9 @@ pub fn print_error(error: &CliError) {
         let _ = serde_json::to_writer(&mut output, &report);
         let _ = writeln!(output);
     } else if let Some(path) = &error.path {
-        eprintln!("xmeta: {}: {}", path.display(), error.message);
+        eprintln!("{bin_name}: {}: {}", path.display(), error.message);
     } else {
-        eprintln!("xmeta: {}", error.message);
+        eprintln!("{bin_name}: {}", error.message);
     }
 }
 

@@ -1,6 +1,6 @@
 # SQL Reference & Loadable `fs_meta` Extension
 
-`xmeta query` runs SQL against a temporary in-memory SQLite database with the `fs_meta` virtual table mounted as `files` and `PRAGMA query_only=ON`. Custom columns come from the root folder's `<namespace>.schema` attribute (`space.eidos.meta.schema` by default).
+`hexis query` runs SQL against a temporary in-memory SQLite database with the `fs_meta` virtual table mounted as `files` and `PRAGMA query_only=ON`. Custom columns come from the root folder's `<namespace>.schema` attribute (`space.eidos.meta.schema` by default).
 
 ## Built-in `files` system columns
 
@@ -23,7 +23,7 @@
 
 Scan exclusions:
 - The queried root directory itself is **not** a row.
-- Dot-prefixed hidden files/folders (`.git`, `.DS_Store`, `.xmeta.json`, etc.), symlinks/reparse points, and default ignores (`node_modules`, `target`, `.git`, `.graft`) are excluded from general scans.
+- Dot-prefixed hidden files/folders (`.git`, `.DS_Store`, `.hexis.json`, `.xmeta.json`, etc.), symlinks/reparse points, and default ignores (`node_modules`, `target`, `.git`, `.graft`) are excluded from general scans.
 
 ## Type mapping & parameter binding
 
@@ -31,43 +31,43 @@ Scan exclusions:
 - **`--params` JSON array -> SQLite `?`**: strings -> `TEXT`, integers fitting `i64` -> `INTEGER`, floats -> `REAL`, booleans -> `1`/`0`, `null` -> `NULL`, objects/arrays -> JSON `TEXT`.
 - **SQLite result -> `--json` row**: `NULL` -> `null`; `INTEGER`/`REAL`/`TEXT` -> JSON number/string; `BLOB` -> `{"$blob":"<lowercase hex>"}`.
 
-## Practical `xmeta query` recipes
+## Practical `hexis query` recipes
 
 ```sh
 # 1. List files only with stable ordering and pagination
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT id, name, size, rating FROM files WHERE is_dir = 0 ORDER BY rating DESC, id ASC" \
   --limit 50 --offset 0
 
 # 2. Direct point lookup by relative path (does not walk the tree)
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT id, size, status, tags FROM files WHERE id = ?" \
   --params '["contracts/2026.pdf"]'
 
 # 3. Filter a JSON array column (e.g., tags = ["design", "urgent"])
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT id, tags FROM files WHERE is_dir = 0 AND json_valid(tags) AND EXISTS (SELECT 1 FROM json_each(files.tags) WHERE value = ?) ORDER BY id" \
   --params '["urgent"]'
 
 # 4. Query inside a JSON object property (e.g., meta = {"owner":"team"})
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT id, json_extract(meta, '$.owner') AS owner FROM files WHERE is_dir = 0 AND json_extract(meta, '$.owner') = ? ORDER BY id" \
   --params '["team"]'
 
 # 5. Aggregate counts and total bytes by status (always give expressions unique AS aliases)
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT COALESCE(status, '(unset)') AS status, COUNT(*) AS file_count, SUM(size) AS total_bytes FROM files WHERE is_dir = 0 GROUP BY status ORDER BY file_count DESC"
 
 # 6. Inspect directories only
-xmeta --json query "./library" \
+hexis --json query "./library" \
   "SELECT id, name, mtime FROM files WHERE is_dir = 1 ORDER BY id"
 ```
 
 ### Query performance & indexing notes
 
 - Sorting by supported system columns (`_id`, `id`, `path`, `name`, `extension`, `size`, `_created_at`, `_updated_at`, `mtime`, `is_dir`) with default `BINARY` collation executes on scanned stats before reading xattrs for rows cut off by pagination.
-- General scans still enumerate directory entries first unless `--index cached` is used (after `xmeta index sync`) or an equality lookup on `_id` / `id` / `path` is used.
-- `xmeta query` blocks SQL writes, `ATTACH`, `PRAGMA`, `load_extension`, `fs_meta_patch`, and multiple statements.
+- General scans still enumerate directory entries first unless `--index cached` is used (after `hexis index sync`) or an equality lookup on `_id` / `id` / `path` is used.
+- `hexis query` blocks SQL writes, `ATTACH`, `PRAGMA`, `load_extension`, `fs_meta_patch`, and multiple statements.
 
 ## Separate loadable SQLite extension (`fs_meta`)
 

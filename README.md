@@ -1,19 +1,20 @@
-<img src="site/public/logo.svg" alt="xmeta logo" width="64" height="64">
+<img src="site/public/logo.svg" alt="Hexis logo" width="64" height="64">
 
-# xmeta
+# Hexis
 
-**Custom file properties. Manage files like a database.**
+**Custom properties for every file. Query your filesystem with SQL.**
 
-`xmeta` is a standalone CLI for reading, writing, and querying file metadata.
-SQLite and the existing `fs_meta` extension are bundled, so SQL queries require
-no separate installation or database file. The extension can also be embedded
-in existing SQLite applications. Files and directories become rows; properties
-such as tags, ratings, and status become typed columns.
-Metadata is stored natively in extended attributes (xattr) on macOS/Linux or NTFS
-alternate data streams (ADS) on Windows.
+`hexis` (formerly `xmeta`, by Eidos) is a standalone CLI for reading, writing,
+and querying file metadata. SQLite and the `fs_meta` extension are bundled, so
+SQL queries require no separate installation or database file. The `fs_meta`
+extension can also be embedded in existing SQLite applications. Files and
+directories become rows; properties such as tags, ratings, and status become
+typed columns. Metadata is stored natively in extended attributes (xattr) on
+macOS/Linux or NTFS alternate data streams (ADS) on Windows.
 
 SQL queries can use a rebuildable local attribute index. File properties and
-folder schemas stay in native metadata.
+folder schemas stay in native metadata (`space.eidos.meta` and
+`space.eidos.meta.schema` by default).
 
 - **SQL over your files**: filter, sort, aggregate, and update files without
   writing traversal scripts.
@@ -22,7 +23,9 @@ folder schemas stay in native metadata.
   a column without migrations.
 - **Fast point lookups**: `WHERE id = '...'` resolves a file directly instead of
   walking the tree.
-- **One CLI**: `xmeta` handles direct metadata edits, folder schemas, and SQL queries.
+- **One CLI**: `hexis` handles direct metadata edits, folder schemas, and SQL
+  queries. A compatibility `xmeta` shim/symlink is installed alongside `hexis` so
+  existing scripts keep working.
 - **Folder-local schema**: field declarations live in the root folder's extended
   attributes and are shared by CLI queries and SQLite integrations.
 
@@ -46,24 +49,24 @@ For an existing film and TV folder (run these commands inside it):
 ls
 # Arrival.mkv  Dune.mkv  Her.mkv  Severance.S01E01.mkv
 
-xmeta schema set . "genre TEXT, status TEXT, rating REAL" --json
-xmeta set Her.mkv genre=Sci-Fi status=Watched rating:=8.5 --print
-xmeta query . "SELECT id, status, rating FROM files WHERE is_dir = 0 AND genre = 'Sci-Fi' AND rating >= 8 ORDER BY rating DESC"
+hexis schema set . "genre TEXT, status TEXT, rating REAL" --json
+hexis set Her.mkv genre=Sci-Fi status=Watched rating:=8.5 --print
+hexis query . "SELECT id, status, rating FROM files WHERE is_dir = 0 AND genre = 'Sci-Fi' AND rating >= 8 ORDER BY rating DESC"
 # id       status   rating
 # Her.mkv  Watched  8.5
 
 # Machine-readable, parameterized, paged output for agents and scripts.
-xmeta query . "SELECT id FROM files WHERE is_dir = 0 AND status = ? ORDER BY id" \
+hexis query . "SELECT id FROM files WHERE is_dir = 0 AND status = ? ORDER BY id" \
   --params '["Watched"]' --limit 50 --offset 0 --json
 ```
 
 The rating is a personal example value. Use your own existing files and values;
-`xmeta` does not create media files. See the [animated CLI demo](https://xmeta.eidos.space/#demo).
+`hexis` does not create media files. See the [interactive Reef demo](https://eidos.space/hexis#demo).
 
 Schema declarations live in `<metadata-namespace>.schema` on the root folder
 (`space.eidos.meta.schema` by default). Updating declarations never rewrites
 file properties. Queries use that root's schema across its descendants, without
-merging parent or nested schemas. `xmeta query` is read-only; property commands
+merging parent or nested schemas. `hexis query` is read-only; property commands
 remain the direct editing interface. See the [CLI reference](docs/cli.md).
 
 ### Build from source
@@ -72,11 +75,12 @@ remain the direct editing interface. See the [CLI reference](docs/cli.md).
 cargo build --release
 ```
 
-This produces the loadable extension and the native CLI:
+This produces the loadable extension, the primary `hexis` CLI, and the `xmeta`
+compatibility binary:
 
-- macOS: `target/release/libfs_meta.dylib`, `target/release/xmeta`
-- Linux: `target/release/libfs_meta.so`, `target/release/xmeta`
-- Windows: `target/release/fs_meta.dll`, `target/release/xmeta.exe`
+- macOS: `target/release/libfs_meta.dylib`, `target/release/hexis`, `target/release/xmeta`
+- Linux: `target/release/libfs_meta.so`, `target/release/hexis`, `target/release/xmeta`
+- Windows: `target/release/fs_meta.dll`, `target/release/hexis.exe`, `target/release/xmeta.exe`
 
 ### Open a folder as a table
 
@@ -112,7 +116,7 @@ Files and directories below `root` are rows. The root itself has no row; use
 `fs_meta_read` / `fs_meta_patch` for root properties. See the
 [extension reference](docs/extension.md) for the full schema and parameters.
 
-To reuse a folder schema defined with `xmeta schema set`, omit `fields`:
+To reuse a folder schema defined with `hexis schema set`, omit `fields`:
 
 ```sql
 CREATE VIRTUAL TABLE movies USING fs_meta(root = '/path/to/Movies');
@@ -123,44 +127,46 @@ Explicit `fields` overrides the stored schema. On Windows, load
 
 ### Direct property edits
 
-The installers verify the native binary's checksum and version and install to
-`~/.local/bin`. Re-run to update. Manual binaries and `SHA256SUMS` are on
-[GitHub Releases](https://github.com/mayneyao/xmeta/releases/latest).
+The installers verify the native binary's checksum and version, install `hexis`
+to `~/.local/bin`, and create an `xmeta` compatibility symlink/shim. Re-run to
+update. Manual binaries and `SHA256SUMS` are on
+[GitHub Releases](https://github.com/mayneyao/hexis/releases/latest).
 For source builds, use `cargo install --path . --locked`.
 
 ```bash
 # KEY=VALUE stores a string; KEY:=JSON stores parsed JSON.
-xmeta set note.md status=Active rating:=5 tags:='["review","draft"]'
+hexis set note.md status=Active rating:=5 tags:='["review","draft"]'
 
-xmeta get note.md
-xmeta get note.md status --text
-xmeta patch note.md --set priority=P0 --remove obsolete
-xmeta unset note.md obsolete
-xmeta clear note.md
+hexis get note.md
+hexis get note.md status --text
+hexis patch note.md --set priority=P0 --remove obsolete
+hexis unset note.md obsolete
+hexis clear note.md
 
-printf '%s' '{"owner":"team"}' | xmeta patch ./project --from -
+printf '%s' '{"owner":"team"}' | hexis patch ./project --from -
 ```
 
-`xmeta` includes SQLite and needs no external SQLite program or database file. See the
-[CLI reference](docs/cli.md) for all commands, options, and exit codes.
+`hexis` includes SQLite and needs no external SQLite program or database file.
+See the [CLI reference](docs/cli.md) for all commands, options, and exit codes.
 
 Eidos Lite provides a general-purpose GUI; its file metadata management feature
-requires a [Spark license](https://eidos.space/spark#file-metadata). Eidos Lite and
-xmeta share the default `space.eidos.meta` namespace. `xmeta` stays focused on metadata
-commands and folder queries; it has no embedded UI or application server.
+requires a [Spark license](https://eidos.space/spark#file-metadata). Eidos Lite
+and Hexis share the default `space.eidos.meta` namespace. `hexis` stays focused
+on metadata commands and folder queries; it has no embedded UI or application
+server.
 
 ### Set a default namespace
 
 ```bash
 # User-wide default.
-xmeta config set space.eidos.notes
+hexis config set space.eidos.notes
 
-# Project default: creates or updates the nearest .xmeta.json.
-xmeta config set --project space.eidos.notes
+# Project default: creates or updates the nearest .hexis.json (or existing .xmeta.json).
+hexis config set --project space.eidos.notes
 
-xmeta config          # effective namespace, source, and config paths
-xmeta config get      # just the effective namespace
-xmeta -n space.eidos.cover get note.md   # one-off override
+hexis config          # effective namespace, source, and config paths
+hexis config get      # just the effective namespace
+hexis -n space.eidos.cover get note.md   # one-off override
 ```
 
 Project config is a small JSON object:
@@ -171,33 +177,34 @@ Project config is a small JSON object:
 }
 ```
 
-Resolution order: `--namespace` → `FS_META_NAMESPACE` → `--config` →
-nearest `.xmeta.json` → user config → `space.eidos.meta`.
+Resolution order: `--namespace` → `HEXIS_NAMESPACE` (fallback
+`FS_META_NAMESPACE`) → `--config` → nearest `.hexis.json` (fallback
+`.xmeta.json`) → user config `$XDG_CONFIG_HOME/hexis/config.json` (fallback
+`xmeta/config.json`) → `space.eidos.meta`.
 
 ## How it works
 
 ```text
-xmeta query ──▶ bundled SQLite + fs_meta ──▶ filesystem stats + xattr / ADS
+hexis query ──▶ bundled SQLite + fs_meta ──▶ filesystem stats + xattr / ADS
 SQLite app  ──▶ loadable fs_meta         ──▶ the same storage and semantics
 ```
 
 The default index checks the directory tree for changes before serving a scan.
-For repeated queries over the same snapshot, use `xmeta index sync PATH` and
-then `xmeta query PATH --index cached`. Use `--index none` for a live scan.
+For repeated queries over the same snapshot, use `hexis index sync PATH` and
+then `hexis query PATH --index cached`. Use `--index none` for a live scan.
 Equality lookups on `id` resolve the file directly in all modes.
 
 Sorts on supported system columns (including creation time, name, size and
 path) run on the scanned entry stats before SQLite requests result properties.
 This avoids reading custom properties and formatting attachments for rows
 discarded by pagination. Custom-property sorts, expressions, non-default NULL
-placement and other collations continue through SQLite's sorter. Every query
-still scans fresh entries; no cross-query cache is retained.
+placement and other collations continue through SQLite's sorter.
 Non-UTF-8 databases also keep SQLite's sorter so BINARY ordering follows the
 database's text encoding exactly.
 
 Through the separate extension, `UPDATE` merges values into the file's JSON
-envelope and the default `DELETE` clears the namespace. `xmeta query` is read-only;
-use the CLI property commands for edits.
+envelope and the default `DELETE` clears the namespace. `hexis query` is
+read-only; use the CLI property commands for edits.
 
 ## Safety and limits
 
@@ -209,18 +216,18 @@ use the CLI property commands for edits.
   hard links are rejected for writes.
 - Directory properties belong to the directory itself and are not inherited.
 - Namespaces are limited to 255 bytes; JSON envelopes are limited to 1 MiB.
-- Virtual-table writes participate in SQLite transaction rollback. Direct `xmeta`
+- Virtual-table writes participate in SQLite transaction rollback. Direct `hexis`
   writes take effect immediately and require external serialization.
 
 ## Use with AI agents
 
-Install the `xmeta` [Agent Skill](skills/xmeta/SKILL.md) (follows the open Agent Skills specification) so AI coding agents like Claude Code, Codex, Cursor, and Gemini CLI can read, tag, and query files with `xmeta`:
+Install the `hexis` [Agent Skill](skills/hexis/SKILL.md) (follows the open Agent Skills specification) so AI coding agents like Claude Code, Codex, Cursor, and Gemini CLI can read, tag, and query files with `hexis`:
 
 ```bash
-# Install the xmeta skill for your AI coding agent (Claude Code, Codex, Cursor, etc.)
-npx skills add mayneyao/xmeta
+# Install the hexis skill for your AI coding agent (Claude Code, Codex, Cursor, etc.)
+npx skills add mayneyao/hexis
 # Or install globally across projects
-npx skills add mayneyao/xmeta -g
+npx skills add mayneyao/hexis -g
 ```
 
 ## Documentation
@@ -229,13 +236,13 @@ npx skills add mayneyao/xmeta -g
   functions, transactions, and platform details.
 - [CLI reference](docs/cli.md): commands, namespace configuration, options, and
   exit codes.
-- [Agent skill](skills/xmeta/SKILL.md): installable Agent Skills package for
-  operating xmeta via AI agents.
+- [Agent skill](skills/hexis/SKILL.md): installable Agent Skills package for
+  operating Hexis via AI agents.
 - [Agent guide](https://xmeta.eidos.space/docs/agent-guide.md) and
   [llms.txt](https://xmeta.eidos.space/llms.txt): workflows and documentation discovery.
 - [Release notes](RELEASE_NOTES.md): shipped changes and compatibility details.
-- [Landing page source](site/): Astro site with local development and deployment
-  notes.
+- [Landing page source](site/): Astro site with local development, deployment,
+  and cutover redirect notes.
 
 ## Tests
 
@@ -244,5 +251,5 @@ cargo test
 ```
 
 Runs unit tests and end-to-end integration tests against the system `sqlite3` CLI
-and the built `xmeta` binary. Set `SQLITE3_BIN` to an extension-enabled SQLite CLI
-if needed. CI covers macOS, Linux, and Windows.
+and the built `hexis` and `xmeta` binaries. Set `SQLITE3_BIN` to an
+extension-enabled SQLite CLI if needed. CI covers macOS, Linux, and Windows.

@@ -19,11 +19,14 @@ const alternate = locale === "en" ? "zh" : "en";
         alt=""
         aria-hidden="true"
       />
-      <span>xmeta</span>
+      <span>Hexis</span>
     </a>
-    <span class="version label">v{version}</span>
+    <span class="version label">
+      {t.nav.byEidos} · v{version}
+    </span>
     <nav aria-label={t.nav.label}>
       <a href="#demo">{t.nav.demo}</a>
+      <a href="#story">{t.nav.story}</a>
       <a href={`${docs}/cli.md`}>{t.nav.docs}</a>
       <a href={repository}>
         GitHub <span aria-hidden="true">↗</span>
@@ -50,80 +53,92 @@ const alternate = locale === "en" ? "zh" : "en";
   window.addEventListener("hashchange", preserveSection);
 </script>
 <style>
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    border-bottom: 1px solid var(--rule);
-    background: var(--paper);
-  }
-  .nav {
+  .nav,
+  .brand,
+  nav {
     display: flex;
     align-items: center;
-    width: calc(100% - var(--gutter) * 2);
-    min-height: 56px;
-    gap: 0.85rem;
-    flex-wrap: wrap;
+  }
+  .nav {
+    min-height: 86px;
+    gap: 14px;
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    text-decoration: none;
+    gap: 8px;
+    font:
+      bold 32px/1 Arial,
+      sans-serif;
+    letter-spacing: -2px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+    filter: brightness(0) saturate(100%) invert(18%) sepia(13%) saturate(1700%) hue-rotate(133deg);
   }
   .version {
-    color: var(--faint);
-    text-decoration: none;
-    padding: 0.75rem 0.25rem;
-    font-size: 0.625rem;
+    color: var(--muted);
+    font-size: 11px;
     letter-spacing: 0;
+    text-transform: none;
   }
   nav {
     margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
+    gap: 24px;
   }
-  nav a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    color: var(--muted);
-    font-size: 0.875rem;
-    font-weight: 500;
+  a {
     text-decoration: none;
   }
+  nav a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 16px;
+    white-space: nowrap;
+  }
   nav a:hover {
-    color: var(--accent);
+    text-decoration: underline;
   }
   .language-switch {
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--rule);
-    font-size: 0.75rem;
-    font-weight: 400;
+    font-size: 14px;
   }
-  @media (max-width: 560px) {
+  @media (max-width: 760px) {
+    .version {
+      display: none;
+    }
+    .brand {
+      font-size: 25px;
+      gap: 4px;
+    }
+    .brand img {
+      width: 29px;
+      height: 29px;
+    }
     .nav {
-      gap: 0 1rem;
-      padding-block: 0.4rem 0;
+      min-height: 64px;
+      gap: 8px;
     }
     nav {
-      width: 100%;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-    .language-switch {
-      padding-left: 0.75rem;
+      gap: 16px;
     }
     nav a {
-      font-size: 0.8125rem;
+      font-size: 14px;
     }
-    .version {
-      margin-left: auto;
+  }
+  @media (max-width: 550px) {
+    nav a[href="#story"] {
+      display: none;
+    }
+    nav {
+      gap: 12px;
+    }
+    nav a,
+    .language-switch {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 370px) {
+    nav a[href="#demo"] {
+      display: none;
     }
   }
 </style>

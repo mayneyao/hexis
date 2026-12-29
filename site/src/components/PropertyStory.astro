@@ -1,0 +1,73 @@
+---
+import { messages, type Locale } from "../data/i18n";
+interface Props {
+  locale: Locale;
+}
+const t = messages[Astro.props.locale].story;
+---
+
+<section id="story" class="chapter container" aria-labelledby="story-title">
+  <div class="chapter-label">03 &nbsp; / &nbsp; {t.label}</div>
+  <h2 id="story-title">{t.title}</h2>
+  <div class="story">
+    <figure class="reef-panel">
+      <figcaption class="mono">notes.md</figcaption>
+      <pre>---<br/>project: Reef<br/>status: Done<br/>---</pre>
+      <p># {t.note}</p>
+    </figure>
+    <div>
+      <h3>
+        {t.question[0]}
+        <br />
+        {t.question[1]}
+      </h3>
+      <p>{t.intro}</p>
+      <p>{t.answer}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6%;
+    margin-top: 44px;
+  }
+  figure.reef-panel {
+    background: var(--sand);
+    padding: 26px;
+  }
+  figcaption {
+    font-size: 15px;
+  }
+  pre {
+    padding: 12px;
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 18px 0 12px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .story p {
+    margin-top: 16px;
+  }
+  figure p {
+    font:
+      italic 19px/1.4 Georgia,
+      serif;
+  }
+  @media (max-width: 780px) {
+    .story {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+    figure.reef-panel {
+      padding: 18px;
+    }
+    pre {
+      font-size: 15px;
+    }
+  }
+</style>

@@ -1,13 +1,21 @@
 # CLI Reference
 
-`xmeta` is a standalone binary for reading, writing, and querying file metadata.
-It bundles SQLite and the existing `fs_meta` extension, so folder queries require
-no external SQLite installation, extension loading, or persistent database.
+`hexis` (formerly `xmeta`, by Eidos) is a standalone binary for reading, writing,
+and querying file metadata. It bundles SQLite and the `fs_meta` extension, so
+folder queries require no external SQLite installation or `.load` step. Native
+extended attributes (xattr) / NTFS alternate data streams (ADS) remain the
+source of truth, with an optional rebuildable local attribute index for faster
+repeated queries.
+
+For backward compatibility, an `xmeta` alias/wrapper is also provided. When
+invoked as `xmeta` without `--json`, it prints a short deprecation notice to
+stderr while keeping stdout, exit codes, and `--json` output identical to
+`hexis`.
 
 Eidos Lite provides a general-purpose GUI. File metadata management in Eidos Lite
-requires a [Spark license](https://eidos.space/spark#file-metadata); it shares the
-default `space.eidos.meta` namespace with xmeta. `xmeta` provides direct property
-edits and folder queries without an embedded UI or application server.
+requires a [Spark license](https://eidos.space/spark#file-metadata); it shares
+the default `space.eidos.meta` namespace with Hexis. `hexis` provides direct
+property edits and folder queries without an embedded UI or application server.
 
 ## Installation
 
@@ -24,18 +32,23 @@ irm https://xmeta.eidos.space/install.ps1 | iex
 ```
 
 The installers download the native binary, verify its checksum and version,
-and install to `~/.local/bin`. Re-run to update. On Unix, add that directory to
-your shell's `PATH` if it is not already included; the Windows installer adds it
-to the user and current-session `PATH`.
+install `hexis` to `~/.local/bin`, and create an `xmeta` compatibility
+symlink/shim. Re-run to update. On Unix, add that directory to your shell's
+`PATH` if it is not already included; the Windows installer adds it to the user
+and current-session `PATH`.
+
+Installer environment variables: `HEXIS_VERSION`, `HEXIS_INSTALL_DIR`,
+`HEXIS_LATEST_URL`, `HEXIS_DOWNLOAD_BASE`, and `HEXIS_NO_MODIFY_PATH` (Windows),
+with `XMETA_*` fallbacks.
 
 Manual downloads and `SHA256SUMS` are available on
-[GitHub Releases](https://github.com/mayneyao/xmeta/releases/latest).
+[GitHub Releases](https://github.com/mayneyao/hexis/releases/latest).
 To build from source:
 
 ```bash
 cargo build --release
-# macOS/Linux: target/release/xmeta
-# Windows:     target/release/xmeta.exe
+# macOS/Linux: target/release/hexis (and target/release/xmeta)
+# Windows:     target/release/hexis.exe (and target/release/xmeta.exe)
 
 # Or install it:
 cargo install --path . --locked
@@ -43,31 +56,31 @@ cargo install --path . --locked
 
 ## Commands
 
-| Command                             | Behavior                                                            |
-| :---------------------------------- | :------------------------------------------------------------------ |
-| `xmeta get <PATH> [KEY]...`         | Read the whole namespace or selected keys.                          |
-| `xmeta set <PATH> <KEY=VALUE>...`   | Merge one or more values.                                           |
-| `xmeta unset <PATH> <KEY>...`       | Remove one or more keys.                                            |
-| `xmeta patch <PATH>`                | Merge `--from` / `--set` / `--remove`, or replace with `--replace`. |
-| `xmeta clear <PATH>`                | Remove the entire namespace.                                        |
-| `xmeta config`                      | Show or update the default namespace configuration.                 |
-| `xmeta schema get/set/clear [PATH]` | Manage the folder's stored field declarations.                      |
-| `xmeta query [PATH] [SQL]`          | Query the folder through the bundled SQLite engine.                 |
-| `xmeta index sync/status/clear [PATH]` | Refresh, inspect, or remove the local attribute cache. |
+| Command                                 | Behavior                                                            |
+| :-------------------------------------- | :------------------------------------------------------------------ |
+| `hexis get <PATH> [KEY]...`             | Read the whole namespace or selected keys.                          |
+| `hexis set <PATH> <KEY=VALUE>...`       | Merge one or more values.                                           |
+| `hexis unset <PATH> <KEY>...`           | Remove one or more keys.                                            |
+| `hexis patch <PATH>`                    | Merge `--from` / `--set` / `--remove`, or replace with `--replace`. |
+| `hexis clear <PATH>`                    | Remove the entire namespace.                                        |
+| `hexis config`                          | Show or update the default namespace configuration.                 |
+| `hexis schema get/set/clear [PATH]`     | Manage the folder's stored field declarations.                      |
+| `hexis query [PATH] [SQL]`              | Query the folder through the bundled SQLite engine.                 |
+| `hexis index sync/status/clear [PATH]`  | Refresh, inspect, or remove the local attribute cache.              |
 
 ## Folder schema
 
 ```bash
-xmeta schema set ./notes "rating INTEGER, status TEXT"
-xmeta schema get ./notes --json
-xmeta schema clear ./notes
+hexis schema set ./notes "rating INTEGER, status TEXT"
+hexis schema get ./notes --json
+hexis schema clear ./notes
 ```
 
 The folder must already exist. The schema lives in a separate native attribute
 named `<metadata-namespace>.schema` (`space.eidos.meta.schema` by default), not
 in the folder's ordinary property object or a sidecar. Linux prefixes native
 attributes with `user.`; Windows uses an NTFS alternate data stream. Namespace
-resolution uses the same target-based rules as other xmeta commands.
+resolution uses the same target-based rules as other `hexis` commands.
 
 The versioned JSON format is:
 
@@ -92,27 +105,30 @@ fields; malformed data or unsupported versions produce an error.
 ## Query a folder
 
 ```bash
-xmeta query ./notes
-xmeta query ./notes "SELECT id, rating FROM files WHERE rating >= 4 ORDER BY rating DESC"
-xmeta query ./notes "SELECT id FROM files WHERE status = ? ORDER BY id" --params '["Active"]' --json
-xmeta query ./notes "SELECT id FROM files ORDER BY id" --limit 50 --offset 50 --json
+hexis query ./notes
+hexis query ./notes "SELECT id, rating FROM files WHERE rating >= 4 ORDER BY rating DESC"
+hexis query ./notes "SELECT id FROM files WHERE status = ? ORDER BY id" --params '["Active"]' --json
+hexis query ./notes "SELECT id FROM files ORDER BY id" --limit 50 --offset 50 --json
 ```
 
-`PATH` defaults to `.`. Without `SQL`, xmeta lists file paths, sizes, and the
+`PATH` defaults to `.`. Without `SQL`, `hexis` lists file paths, sizes, and the
 root folder's custom columns. Each invocation opens a temporary in-memory
-SQLite connection, registers the existing extension, and creates `files` for
+SQLite connection, registers the `fs_meta` extension, and creates `files` for
 the requested root. The root folder's schema supplies the custom columns.
 
 The default `--index auto` mode walks the tree to check for changes before
 serving indexed scans. With `--index-ttl N`, it can reuse a synchronized index
-for N milliseconds. To control freshness explicitly, run `xmeta index sync PATH`
+for N milliseconds. To control freshness explicitly, run `hexis index sync PATH`
 and query with `--index cached`. The first cached query builds the index if
 necessary. Subsequent cached scans can show files or properties that have changed
 externally until the next sync. Exact path lookups read the filesystem directly.
 
 Use `--index none` to scan without a disk cache. General scans exclude hidden
-entries and configured ignore names. Use `XMETA_INDEX_DIR` to select a cache
-directory outside the tree, and `xmeta index status PATH` to find the index file.
+entries and configured ignore names. Use `HEXIS_INDEX_DIR` (fallback
+`XMETA_INDEX_DIR`) to select a cache directory outside the tree, and
+`hexis index status PATH` to find the index file. The default cache directory
+is `~/Library/Caches/hexis` (macOS), `$XDG_CACHE_HOME/hexis` or
+`~/.cache/hexis` (Linux/Unix), or `%LOCALAPPDATA%\hexis\cache` (Windows).
 
 Queries accept one read-only statement. SQL writes, `ATTACH`, `PRAGMA`,
 extension loading, and mutating functions such as `fs_meta_patch` are rejected.
@@ -151,11 +167,11 @@ normal CLI exit codes below.
 ## Reading
 
 ```bash
-xmeta get note.md
-xmeta get note.md status
-xmeta get note.md status rating --json
-xmeta get note.md status --text
-xmeta get note.md --raw
+hexis get note.md
+hexis get note.md status
+hexis get note.md status rating --json
+hexis get note.md status --text
+hexis get note.md --raw
 ```
 
 - `get <PATH>` prints the full object; an absent namespace prints `{}`.
@@ -171,16 +187,16 @@ xmeta get note.md --raw
 ## Writing
 
 ```bash
-xmeta set note.md status=Active rating:=5
-xmeta set note.md --json-values archived=false
-xmeta set note.md --replace status=Active
+hexis set note.md status=Active rating:=5
+hexis set note.md --json-values archived=false
+hexis set note.md --replace status=Active
 
-xmeta patch note.md --set priority=P0 --remove obsolete
-printf '%s' '{"owner":"team","archived":false}' | xmeta patch ./project --from -
+hexis patch note.md --set priority=P0 --remove obsolete
+printf '%s' '{"owner":"team","archived":false}' | hexis patch ./project --from -
 
-xmeta unset note.md obsolete
-xmeta unset note.md obsolete --strict
-xmeta clear note.md
+hexis unset note.md obsolete
+hexis unset note.md obsolete --strict
+hexis clear note.md
 ```
 
 - `set` merges by default.
@@ -214,29 +230,29 @@ ends with `:`, since those forms are reserved by the assignment syntax.
 Resolution order:
 
 1. `--namespace`
-2. `FS_META_NAMESPACE`
+2. `HEXIS_NAMESPACE` (fallback: `FS_META_NAMESPACE`)
 3. `--config <FILE>`
-4. the nearest `.xmeta.json` from the target path (or the current directory for
-   `xmeta config`)
-5. the user config: `$XDG_CONFIG_HOME/xmeta/config.json` (default
-   `~/.config/xmeta/config.json`) on macOS/Linux, or
-   `%APPDATA%\xmeta\config.json` on Windows
+4. the nearest `.hexis.json` (fallback: `.xmeta.json`) from the target path (or
+   the current directory for `hexis config`)
+5. the user config: `$XDG_CONFIG_HOME/hexis/config.json` (default
+   `~/.config/hexis/config.json`) on macOS/Linux, or
+   `%APPDATA%\hexis\config.json` on Windows (fallback: `xmeta/config.json`)
 6. `space.eidos.meta`
 
 ```bash
 # User-wide default.
-xmeta config set space.eidos.notes
+hexis config set space.eidos.notes
 
-# Project default: creates or updates the nearest .xmeta.json.
-xmeta config set --project space.eidos.notes
+# Project default: creates or updates the nearest .hexis.json (or existing .xmeta.json).
+hexis config set --project space.eidos.notes
 
-xmeta config                 # effective namespace, source, and config paths
-xmeta config get             # just the effective namespace
-xmeta --json config get      # namespace, source, and paths as JSON
-xmeta config path            # user config path
-xmeta config path --project  # project config path
-xmeta config unset           # remove the user-level default
-xmeta config unset --project # remove the project-level default
+hexis config                 # effective namespace, source, and config paths
+hexis config get             # just the effective namespace
+hexis --json config get      # namespace, source, and paths as JSON
+hexis config path            # user config path
+hexis config path --project  # project config path
+hexis config unset           # remove the user-level default
+hexis config unset --project # remove the project-level default
 ```
 
 A project config is a JSON object:
@@ -247,10 +263,17 @@ A project config is a JSON object:
 }
 ```
 
-`xmeta config set` preserves other keys in the file. `--config` disables automatic
-discovery and is useful for scripts. Project config is discovered from the target
-path, so absolute paths work from any working directory; only use project configs
-from directories you trust.
+`hexis config set` preserves other keys in the file. `--config` disables
+automatic discovery and is useful for scripts. Project config is discovered from
+the target path, so absolute paths work from any working directory; only use
+project configs from directories you trust.
+
+User config follows the same compatibility rule as project config: if an
+existing `hexis/config.json` is present it wins; otherwise an existing legacy
+`xmeta/config.json` is the active file, and `hexis config path`, `config set`,
+`config unset`, and the reported `user_config` all agree on it. Fresh installs
+with neither file default to `hexis/config.json`. An explicit `--config` path
+still overrides automatic discovery.
 
 ## Options
 
@@ -266,9 +289,9 @@ from directories you trust.
 | `--dry-run`            | Print the result without writing.                            |
 | `--print`              | Print the resulting object after a write.                    |
 | `--strict`             | Fail when an unset key is absent.                            |
-| `--project`            | Target the project config for `xmeta config`.                |
+| `--project`            | Target the project config for `hexis config`.                |
 
-Run `xmeta <command> --help` for command-specific help.
+Run `hexis <command> --help` for command-specific help.
 
 ## Exit codes
 

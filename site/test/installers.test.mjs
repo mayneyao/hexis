@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  readlink,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -37,10 +48,13 @@ async function fixture(
     platform = nativeCase,
     checksum = true,
     binaryVersion = fixtureVersion,
+    binaryPrefix = "hexis",
+    reportedName = binaryPrefix,
     missingChecksum = false,
+    useLegacyEnv = false,
   } = {},
 ) {
-  const root = await mkdtemp(path.join(tmpdir(), "xmeta-installer-test-"));
+  const root = await mkdtemp(path.join(tmpdir(), "hexis-installer-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const installDir = path.join(root, "user tools", "bin");
   const bin = path.join(root, "mock-bin");
@@ -48,21 +62,21 @@ async function fixture(
   let payload;
   if (windows) {
     const executable = path.join(root, "fixture.exe");
-    const source = `public static class Fixture { public static void Main() { System.Console.WriteLine("xmeta ${binaryVersion}"); } }`;
+    const source = `public static class Fixture { public static void Main() { System.Console.WriteLine("${reportedName} ${binaryVersion}"); } }`;
     const built = await command(
       "powershell.exe",
       [
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        `Add-Type -TypeDefinition '${source}' -OutputAssembly $env:XMETA_FIXTURE_BINARY -OutputType ConsoleApplication`,
+        `Add-Type -TypeDefinition '${source}' -OutputAssembly $env:HEXIS_FIXTURE_BINARY -OutputType ConsoleApplication`,
       ],
-      { ...process.env, XMETA_FIXTURE_BINARY: executable },
+      { ...process.env, HEXIS_FIXTURE_BINARY: executable },
     );
     assert.equal(built.code, 0, built.stderr);
     payload = await readFile(executable);
   } else {
-    payload = Buffer.from(`#!/bin/sh\nprintf 'xmeta ${binaryVersion}\\n'\n`);
+    payload = Buffer.from(`#!/bin/sh\nprintf '${reportedName} ${binaryVersion}\\n'\n`);
     const uname = path.join(bin, "uname");
     await writeFile(
       uname,
@@ -70,7 +84,7 @@ async function fixture(
     );
     await chmod(uname, 0o755);
   }
-  const binary = `xmeta-${platform.target}${windows ? ".exe" : ""}`;
+  const binary = `${binaryPrefix}-${platform.target}${windows ? ".exe" : ""}`;
   const digest = createHash("sha256").update(payload).digest("hex");
   const files = new Map([
     ["/latest.txt", Buffer.from(`${fixtureVersion}\n`)],
@@ -92,20 +106,31 @@ async function fixture(
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
+  const envPrefix = useLegacyEnv ? "XMETA" : "HEXIS";
   const env = {
     ...process.env,
     PATH: `${bin}${path.delimiter}${process.env.PATH}`,
-    XMETA_LATEST_URL: `${base}/latest.txt`,
-    XMETA_DOWNLOAD_BASE: base,
-    XMETA_INSTALL_DIR: installDir,
-    XMETA_NO_MODIFY_PATH: "1",
+    HEXIS_LATEST_URL: "",
+    HEXIS_DOWNLOAD_BASE: "",
+    HEXIS_INSTALL_DIR: "",
+    HEXIS_NO_MODIFY_PATH: "",
+    HEXIS_VERSION: "",
+    XMETA_LATEST_URL: "",
+    XMETA_DOWNLOAD_BASE: "",
+    XMETA_INSTALL_DIR: "",
+    XMETA_NO_MODIFY_PATH: "",
     XMETA_VERSION: "",
+    [`${envPrefix}_LATEST_URL`]: `${base}/latest.txt`,
+    [`${envPrefix}_DOWNLOAD_BASE`]: base,
+    [`${envPrefix}_INSTALL_DIR`]: installDir,
+    [`${envPrefix}_NO_MODIFY_PATH`]: "1",
   };
   return {
     installDir,
     requests,
     payload,
-    installed: path.join(installDir, windows ? "xmeta.exe" : "xmeta"),
+    installed: path.join(installDir, windows ? "hexis.exe" : "hexis"),
+    compat: path.join(installDir, windows ? "xmeta.exe" : "xmeta"),
     run: (extraEnv = {}) =>
       windows
         ? command(
@@ -139,8 +164,35 @@ test("the installer channel and site match the released package version", async 
   );
 });
 
-test("piped installer resolves the channel, verifies the download, and installs to a path with spaces", async (t) => {
+test("piped installer resolves the channel, verifies the download, installs hexis, and creates xmeta compat", async (t) => {
   const f = await fixture(t);
+  const result = await f.run();
+  assert.equal(result.code, 0, result.stdout + result.stderr);
+  assert.deepEqual(await readFile(f.installed), f.payload);
+  assert.equal(
+    (await command(f.installed, ["--version"], process.env)).stdout.trim(),
+    `hexis ${fixtureVersion}`,
+  );
+  if (windows) {
+    assert.deepEqual(await readFile(f.compat), f.payload);
+  } else {
+    assert.equal((await stat(f.installed)).mode & 0o111, 0o111);
+    assert.ok((await lstat(f.compat)).isSymbolicLink());
+    assert.equal(await readlink(f.compat), "hexis");
+  }
+  assert.deepEqual(
+    (await readdir(f.installDir)).sort(),
+    windows ? ["hexis.exe", "xmeta.exe"] : ["hexis", "xmeta"],
+  );
+  assert.ok(f.requests.includes("/latest.txt"));
+});
+
+test("installer supports legacy XMETA_* env vars and legacy xmeta-* release assets", async (t) => {
+  const f = await fixture(t, {
+    binaryPrefix: "xmeta",
+    reportedName: "xmeta",
+    useLegacyEnv: true,
+  });
   const result = await f.run();
   assert.equal(result.code, 0, result.stdout + result.stderr);
   assert.deepEqual(await readFile(f.installed), f.payload);
@@ -148,9 +200,9 @@ test("piped installer resolves the channel, verifies the download, and installs 
     (await command(f.installed, ["--version"], process.env)).stdout.trim(),
     `xmeta ${fixtureVersion}`,
   );
-  if (!windows) assert.equal((await stat(f.installed)).mode & 0o111, 0o111);
-  assert.deepEqual(await readdir(f.installDir), [windows ? "xmeta.exe" : "xmeta"]);
-  assert.ok(f.requests.includes("/latest.txt"));
+  if (!windows) {
+    assert.equal(await readlink(f.compat), "hexis");
+  }
 });
 
 test("a checksum mismatch leaves an existing installation intact", async (t) => {
@@ -185,7 +237,7 @@ test("an explicit version skips the channel lookup and can update an installatio
   const f = await fixture(t);
   await mkdir(f.installDir, { recursive: true });
   await writeFile(f.installed, "old version");
-  const result = await f.run({ XMETA_VERSION: fixtureVersion });
+  const result = await f.run({ HEXIS_VERSION: fixtureVersion });
   assert.equal(result.code, 0, result.stdout + result.stderr);
   assert.deepEqual(await readFile(f.installed), f.payload);
   assert.ok(!f.requests.includes("/latest.txt"));
@@ -195,7 +247,7 @@ test("download failures preserve the previous installation", async (t) => {
   const f = await fixture(t);
   await mkdir(f.installDir, { recursive: true });
   await writeFile(f.installed, "existing installation");
-  const result = await f.run({ XMETA_VERSION: "9.8.7" });
+  const result = await f.run({ HEXIS_VERSION: "9.8.7" });
   assert.notEqual(result.code, 0);
   assert.equal(await readFile(f.installed, "utf8"), "existing installation");
 });
@@ -210,7 +262,7 @@ for (const platform of [
     const f = await fixture(t, { platform });
     const result = await f.run();
     assert.equal(result.code, 0, result.stdout + result.stderr);
-    assert.ok(f.requests.includes(`/v${fixtureVersion}/xmeta-${platform.target}`));
+    assert.ok(f.requests.includes(`/v${fixtureVersion}/hexis-${platform.target}`));
   });
 }
 
@@ -226,7 +278,7 @@ test("unsupported Unix platforms fail before downloading", { skip: windows }, as
 
 test("malformed versions fail before downloading", async (t) => {
   const f = await fixture(t);
-  const result = await f.run({ XMETA_VERSION: "../0.5.0" });
+  const result = await f.run({ HEXIS_VERSION: "../0.5.0" });
   assert.notEqual(result.code, 0);
   assert.match(result.stdout + result.stderr, /invalid version/i);
   assert.deepEqual(f.requests, []);

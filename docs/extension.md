@@ -1,7 +1,10 @@
 # Extension Reference
 
-The `fs_meta` module is xmeta's loadable SQLite virtual-table extension. It exposes a
-directory tree as a table and stores custom properties in native OS metadata.
+The `fs_meta` module is Hexis's (formerly xmeta) loadable SQLite virtual-table
+extension. It exposes a directory tree as a table and stores custom properties
+in native OS metadata. The module name (`fs_meta`), C entrypoints, SQL function
+names, and default attribute namespaces (`space.eidos.meta`,
+`space.eidos.meta.schema`) are frozen for v1 compatibility.
 
 ## Loading
 
@@ -78,7 +81,7 @@ When `fields` is omitted, the extension reads the root folder's schema from
 relative to the database before this read. Define the schema once with:
 
 ```bash
-xmeta schema set ./notes "rating INTEGER, status TEXT"
+hexis schema set ./notes "rating INTEGER, status TEXT"
 ```
 
 The stored JSON is `{"version":1,"fields":[{"name":"rating","type":"INTEGER"},{"name":"status","type":"TEXT"}]}`.
@@ -110,8 +113,8 @@ the current table's transaction journal after rebuilding its schema.
 | `index_ttl` | `0` | Milliseconds to reuse a synchronized index before the next automatic check. |
 
 Index files belong to one root, namespace and set of ignore rules. The default
-location is the user's cache directory, configurable through `XMETA_INDEX_DIR`.
-Exact path lookups always resolve the file directly.
+location is the user's cache directory, configurable through `HEXIS_INDEX_DIR`
+(fallback: `XMETA_INDEX_DIR`). Exact path lookups always resolve the file directly.
 
 Use `root='.'` to keep a file-backed index portable when its folder moves. SQL
 string arguments decode doubled quotes: `root='O''Brien'` addresses `O'Brien`.
@@ -189,7 +192,7 @@ these functions and directory support are available.
                        │
                        ▼
        ┌───────────────────────────────┐
-       │   xmeta / fs_meta (vtab)      │
+       │   hexis / fs_meta (vtab)      │
        │   - xBestIndex (O(1) lookup)  │
        │   - Dynamic DDL declaration   │
        └───────────────┬───────────────┘
